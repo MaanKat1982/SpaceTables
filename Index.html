@@ -322,9 +322,8 @@
         }
         const threshold = getBossThresholdForSpeed(spd);
         const avgTaskPts = taskSum / Math.max(1, taskCount);
-        const bossKills = Math.ceil(threshold / Math.max(1, avgTaskPts));
         const bossPoints = 15 * avgTaskPts;
-        return Math.round(threshold + bossPoints + (bossKills * 0));
+        return Math.round(threshold + bossPoints);
     }
 
     function getBossThresholdForSpeed(spd) {
@@ -362,6 +361,18 @@
         }, 1000);
     }
 
+    /* MODIF 30/12/2026 Lieven: Bij pauzeren fouten en strafpunten per zichtbare tafel/doelwit */
+    function getMonsterPenaltyPoints(m) {
+        if (!m) return calculateTaskPoints(selectedTables[0] || 1, useDivision);
+        if (bossActive) {
+            return calculateTaskPoints(m.currentTable || 1, !!m.currentIsDiv);
+        }
+        if (m.isRainbow) {
+            return 150;
+        }
+        return calculateTaskPoints(m.table || 1, !!m.isDiv);
+    }
+
     function togglePause() {
         if (!gameActive) return;
         isPaused = !isPaused;
@@ -369,6 +380,18 @@
         const ann = document.getElementById('victory-announcement');
         if (isPaused) {
             clearTimeout(spawnTimeout);
+            const visibleTargets = monsters.filter(m => m && m.element && m.x > -60 && m.x < window.innerWidth);
+            if (visibleTargets.length > 0) {
+                let totalPenalty = 0;
+                visibleTargets.forEach(m => {
+                    totalPenalty += getMonsterPenaltyPoints(m);
+                });
+                errorCount += visibleTargets.length;
+                score = Math.max(0, score - totalPenalty);
+                document.getElementById('error-val').innerText = errorCount;
+                document.getElementById('score-val').innerText = score;
+                updateBossSlider();
+            }
             btn.innerText = "HERVAT";
             btn.style.background = "var(--alien-green)";
             ann.innerText = "GEPAUZEERD";
@@ -594,13 +617,7 @@
             let penaltyPts = 0;
             if (monsters.length > 0) {
                 const front = [...monsters].sort((a, b) => b.x - a.x)[0];
-                if (bossActive) {
-                    penaltyPts = calculateTaskPoints(front.currentTable || 1, !!front.currentIsDiv);
-                } else if (front.isRainbow) {
-                    penaltyPts = 150;
-                } else {
-                    penaltyPts = calculateTaskPoints(front.table || 1, !!front.isDiv);
-                }
+                penaltyPts = getMonsterPenaltyPoints(front);
             } else {
                 penaltyPts = calculateTaskPoints(selectedTables[0] || 1, useDivision);
             }
