@@ -11,7 +11,6 @@
     <title>Space Tables</title>
     <style>
         :root { --neon-blue: #00d2ff; --neon-pink: #ff0044; --alien-green: #0f0; --boss-red: #ff0000; }
-        /* MODIF 30/12/2026 Lieven: Schermvullende hoogte via --app-height voor mobiel & desktop */
         html, body { margin: 0; padding: 0; width: 100vw; height: var(--app-height, 100dvh); min-height: 100%; overflow: hidden; background-color: #000; position: fixed; inset: 0; font-family: 'Courier New', Courier, monospace; touch-action: manipulation; }
         
         /* Geoptimaliseerde Splash Image Styling */
@@ -26,12 +25,15 @@
             cursor: pointer;
         }
 
-        #landscape-guard { position: fixed; inset: 0; width: 100vw; height: var(--app-height, 100dvh); background: #050510; color: #fff; z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+        /* MODIF 30/12/2026 Lieven: Grotere, duidelijke 'Draai je toestel' boodschap op mobiel */
+        #landscape-guard { position: fixed; inset: 0; width: 100vw; height: var(--app-height, 100dvh); background: #050510; color: #fff; z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; pointer-events: none; }
+        #landscape-guard .guard-icon { font-size: clamp(72px, 20vw, 120px); line-height: 1.1; margin-bottom: 12px; }
+        #landscape-guard h2 { color: var(--neon-blue); font-size: clamp(28px, 8vw, 48px); margin: 8px 0; letter-spacing: 0.05em; }
+        #landscape-guard p { font-size: clamp(18px, 4.8vw, 28px); color: #e6f7ff; margin: 6px 0; }
         @media screen and (orientation: portrait) { #landscape-guard { display: flex; pointer-events: auto; } }
 
         #game-container { position: relative; width: 100vw; height: var(--app-height, 100dvh); display: none; background: radial-gradient(circle at center, #1b2735 0%, #000 100%); overflow: hidden; }
 
-        /* MODIF 30/12/2026 Lieven: Sterrenhemel canvas en fonkel-animatie altijd klik-doorlatend */
         #starfield-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none !important; }
         #twinkle-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none !important; }
         .star-twinkle { position: absolute; border-radius: 50%; background: #fff; pointer-events: none !important; z-index: 2; animation: twinkleAnim var(--dur, 2.5s) ease-in-out infinite; }
@@ -40,7 +42,6 @@
             50% { opacity: 1; transform: scale(1.35); box-shadow: 0 0 6px #fff; }
         }
 
-        /* MODIF 30/12/2026 Lieven: Extra grote, heldere invoergetallen midden in de ruimte */
         #space-input-display {
             position: absolute;
             top: 48%;
@@ -78,6 +79,13 @@
         .invader-svg { width: 45px; height: 35px; fill: var(--alien-green); filter: drop-shadow(0 0 5px var(--alien-green)); }
         .math-bubble { background: #fff; color: #000; padding: 2px 6px; border-radius: 4px; font-size: 16px; font-weight: 900; margin-bottom: 4px; border: 1px solid #000; }
 
+        /* MODIF 30/12/2026 Lieven: Grotere ruimteschepen op niet-mobiele schermen */
+        @media (min-width: 961px) {
+            .invader { width: 105px; height: 96px; }
+            .invader-svg { width: 78px; height: 60px; }
+            .math-bubble { font-size: 22px; padding: 3px 9px; }
+        }
+
         .rainbow .invader-svg { animation: rainbowAnim 0.3s infinite linear; }
         @keyframes rainbowAnim { 0% { fill: #f00; } 33% { fill: #0f0; } 66% { fill: #00f; } 100% { fill: #f00; } }
 
@@ -86,42 +94,67 @@
         .boss-hp { width: 92%; height: 18px; background: #333; border: 2px solid #fff; margin-top: 10px; border-radius: 8px; overflow: hidden; }
         #boss-hp-fill { width: 100%; height: 100%; background: var(--boss-red); transition: width 0.1s; }
 
-        /* MODIF 30/12/2026 Lieven: Grotere & beter trefbare actieknoppen */
         #abort-btn { position: absolute; top: max(6px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); z-index: 10050; background: var(--neon-pink); color: #fff; border: 2px solid #fff; padding: 9px 14px; font-size: 13px; font-weight: bold; border-radius: 9px; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
         #pause-btn { position: absolute; top: max(6px, env(safe-area-inset-top)); right: calc(max(8px, env(safe-area-inset-right)) + 112px); z-index: 10050; background: var(--neon-blue); color: #000; border: 2px solid #fff; padding: 9px 14px; font-size: 13px; font-weight: bold; border-radius: 9px; cursor: pointer; display: none; pointer-events: auto; touch-action: manipulation; }
 
-        /* MODIF 30/12/2026 Lieven: Grotere toetsen en onderbalk voor mobiel */
         #ui-bottom { position: fixed; bottom: 0; left: 0; width: 100vw; height: calc(74px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #111; border-top: 2px solid var(--neon-blue); display: flex; align-items: center; justify-content: space-evenly; padding-left: 4px; padding-right: 4px; z-index: 10050; box-sizing: border-box; pointer-events: auto; touch-action: manipulation; }
         .display-val { width: 64px; text-align: center; font-size: 28px; color: #fff; font-weight: bold; border-right: 2px solid #333; }
         .key { flex: 1; margin: 2px; height: 60px; background: #222; border: 1.5px solid var(--neon-blue); color: var(--neon-blue); font-size: 25px; font-weight: bold; display: flex; align-items: center; justify-content: center; border-radius: 9px; cursor: pointer; user-select: none; pointer-events: auto; touch-action: manipulation; }
         .key:active { background: var(--neon-blue); color: #000; }
 
         .overlay { position: fixed; inset: 0; width: 100vw; height: var(--app-height, 100dvh); background: rgba(0,0,0,0.95); display: flex; align-items: center; justify-content: center; z-index: 20000; overflow-y: auto; pointer-events: auto; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
-        .card { background: #050510; padding: 10px 14px; border: 3px solid var(--neon-blue); text-align: center; border-radius: 15px; width: 96%; max-width: 580px; max-height: 96%; overflow-y: auto; pointer-events: auto; }
+        .card { background: #050510; padding: 12px 16px; border: 3px solid var(--neon-blue); text-align: center; border-radius: 15px; width: 96%; max-width: 680px; max-height: 96%; overflow-y: auto; pointer-events: auto; box-sizing: border-box; }
+
+        @media (max-width: 960px) and (orientation: landscape) {
+            .overlay { padding: 0; align-items: stretch; }
+            .card {
+                width: 100vw;
+                max-width: 100vw;
+                height: var(--app-height, 100dvh);
+                max-height: var(--app-height, 100dvh);
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+                padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+            }
+            .table-grid { gap: 8px; margin: 6px 0; }
+            .table-btn { padding: 12px 6px; font-size: 20px; border-radius: 10px; }
+            .highscore-table { font-size: 13px; margin: 4px 0; }
+            .menu-options-grid { font-size: 14px !important; gap: 8px !important; }
+            .menu-action-row button { padding: 13px !important; font-size: 15px !important; }
+        }
+
         .table-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0; }
         .table-btn { padding: 10px 6px; border: 2px solid var(--neon-blue); background: transparent; color: white; border-radius: 9px; font-size: 17px; font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
         .table-btn.active { background: var(--neon-blue); color: #000; font-weight: bold; }
         .highscore-table { width: 100%; font-size: 11px; color: var(--neon-blue); margin: 6px 0; border-collapse: collapse; text-align: left; }
-        .highscore-table td { padding: 2px 4px; border-bottom: 1px solid rgba(0,210,255,0.15); }
+        .highscore-table td, .highscore-table th { padding: 3px 4px; border-bottom: 1px solid rgba(0,210,255,0.15); }
+        .highscore-table th { color: #fff; font-size: 10px; }
         .hof-max-banner { background: rgba(0,255,0,0.1); border: 1px solid var(--alien-green); color: var(--alien-green); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 8px; }
-        .legend-bar { font-size: 10px; color: #9ecfff; background: rgba(0,210,255,0.08); border: 1px solid rgba(0,210,255,0.3); border-radius: 6px; padding: 4px 8px; margin-top: 8px; }
+        .legend-bar { font-size: 11px; color: #9ecfff; background: rgba(0,210,255,0.08); border: 1px solid rgba(0,210,255,0.3); border-radius: 6px; padding: 5px 8px; margin-top: 6px; }
         #hud-legend { position: absolute; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font-size: 10px; color: rgba(158,207,255,0.85); background: rgba(0,0,0,0.55); border: 1px solid rgba(0,210,255,0.3); border-radius: 6px; padding: 3px 8px; z-index: 100; pointer-events: none; white-space: nowrap; }
+        /* MODIF 30/12/2026 Lieven: Chronologische runs logboek styling */
+        .runs-scroll { max-height: 56vh; overflow-y: auto; border: 1px solid rgba(0,210,255,0.25); border-radius: 8px; padding: 4px; }
+        .runs-totals { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(0,210,255,0.12); border: 1px solid var(--neon-blue); color: #fff; font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     </style>
 </head>
 <body>
 
 <div id="landscape-guard">
-    <div style="font-size: 50px;">🔄</div>
-    <h2 style="color: var(--neon-blue);">DRAAI JE TOESTEL</h2>
-    <p>Landscape modus vereist.</p>
+    <div class="guard-icon">🔄</div>
+    <h2>DRAAI JE TOESTEL</h2>
+    <p>Landscape modus vereist om Space Tables te spelen.</p>
 </div>
 
 <img src="Splash.jpeg" id="splash-screen" alt="Space Tables Splash" onclick="this.style.display='none'; initAudio(); syncViewportHeight(); requestMobileFullscreen();">
 
 <div id="menu-screen" class="overlay">
     <div class="card">
-        <h2 style="color: var(--neon-blue); margin: 0;">SPACE TABLES</h2>
-        <div id="start-hs-label" style="font-size: 10px; color: var(--alien-green); margin-top: 3px;">ALGEMENE TOP 3</div>
+        <h2 style="color: var(--neon-blue); margin: 0; font-size: clamp(20px, 4vw, 28px);">SPACE TABLES</h2>
+        <div id="start-hs-label" style="font-size: 11px; color: var(--alien-green); margin-top: 2px;">ALGEMENE TOP 3</div>
         <table id="start-highscore-box" class="highscore-table"></table>
         <div class="table-grid">
             <button type="button" class="table-btn" onclick="toggleTable(1, this)">1</button>
@@ -135,23 +168,25 @@
             <button type="button" class="table-btn" onclick="toggleTable(9, this)">9</button>
             <button type="button" class="table-btn" onclick="toggleTable(10, this)">10</button>
         </div>
-        <div style="margin: 6px 0; color: #fff; font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: left;">
+        <div class="menu-options-grid" style="margin: 6px 0; color: #fff; font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: left;">
             <label style="cursor:pointer"><input type="checkbox" id="check-division" onchange="updateStartHighscores()"> DEELTAFELS</label>
             <label style="cursor:pointer; color:var(--alien-green)"><input type="checkbox" id="check-complete" onchange="updateStartHighscores()"> COMPLETE MODE</label>
             <label style="cursor:pointer" onchange="syncSpaceMusicState()"><input type="checkbox" id="check-nosound"> NO SOUND</label>
             <label style="cursor:pointer; color:var(--neon-blue)"><input type="checkbox" id="check-pause"> PAUZE-KNOP</label>
         </div>
         <div style="margin-bottom:8px">
-             <select id="speed-select" onchange="updateStartHighscores()" style="background:#000; color:var(--neon-blue); border:1px solid var(--neon-blue); padding:6px; font-family:inherit; width: 100%;">
+             <select id="speed-select" onchange="updateStartHighscores()" style="background:#000; color:var(--neon-blue); border:1.5px solid var(--neon-blue); padding:8px; font-size:14px; border-radius:8px; font-family:inherit; width: 100%;">
                 <option value="0.5">SLOWMO</option>
                 <option value="0.9">REKRUUT</option>
                 <option value="1.4" selected>SOLDAAT</option>
                 <option value="2.2">ELITE</option>
             </select>
         </div>
-        <div style="display:flex; gap:8px;">
-            <button type="button" onclick="openHallOfFame()" style="background:var(--neon-blue); color:#000; border:none; padding:13px; width:40%; border-radius:10px; font-weight:bold; font-size: 14px; cursor: pointer;">HALL OF FAME</button>
-            <button type="button" onclick="startGame()" style="background:var(--alien-green); border:none; padding:13px; width:60%; border-radius:10px; font-weight:bold; font-size: 18px; cursor: pointer;">START MISSIE</button>
+        <!-- MODIF 30/12/2026 Lieven: Knoppen voor Hall of Fame, Laatste 20 runs en Start -->
+        <div class="menu-action-row" style="display:flex; gap:6px;">
+            <button type="button" onclick="openHallOfFame()" style="background:var(--neon-blue); color:#000; border:none; padding:12px 8px; width:28%; border-radius:10px; font-weight:bold; font-size: 13px; cursor: pointer;">HALL OF FAME</button>
+            <button type="button" onclick="openRecentRuns()" style="background:#223366; color:#fff; border:1.5px solid var(--neon-blue); padding:12px 8px; width:28%; border-radius:10px; font-weight:bold; font-size: 13px; cursor: pointer;">LAATSTE 20</button>
+            <button type="button" onclick="startGame()" style="background:var(--alien-green); border:none; padding:12px 8px; width:44%; border-radius:10px; font-weight:bold; font-size: 17px; cursor: pointer;">START MISSIE</button>
         </div>
         <div class="legend-bar">
             <strong>LEGENDA:</strong> [0-9] cijfers &nbsp;|&nbsp; <strong>[SPATIE] = VUUR</strong> &nbsp;|&nbsp; [Backspace / C / Esc] wissen
@@ -166,6 +201,19 @@
         <div id="hof-max-score" class="hof-max-banner">MAX MOGELIJKE SCORE: -</div>
         <table id="hof-table" class="highscore-table"></table>
         <button type="button" onclick="closeHallOfFame()" style="background:#fff; border:none; padding:12px; width:100%; border-radius:10px; font-weight:bold; margin-top:8px; cursor:pointer;">TERUG NAAR MENU</button>
+    </div>
+</div>
+
+<!-- MODIF 30/12/2026 Lieven: Aparte chronologische Hall of Fame voor laatste 20 runs -->
+<div id="runs-screen" class="overlay" style="display:none; z-index: 20004;">
+    <div class="card">
+        <h2 style="color: var(--neon-blue); margin: 0 0 4px 0;">LAATSTE 20 RUNS (CHRONOLOGISCH)</h2>
+        <div style="color: var(--alien-green); font-size: 11px; margin-bottom: 6px;">Oudste links/boven → Meest recente run onderaan</div>
+        <div class="runs-scroll">
+            <table id="runs-table" class="highscore-table"></table>
+        </div>
+        <div id="runs-totals" class="runs-totals"></div>
+        <button type="button" onclick="closeRecentRuns()" style="background:#fff; border:none; padding:12px; width:100%; border-radius:10px; font-weight:bold; margin-top:8px; cursor:pointer;">TERUG NAAR MENU</button>
     </div>
 </div>
 
@@ -230,10 +278,11 @@
     let errorCount = 0;
     let stars = [], starAnimId = null;
     let spaceFeedbackTimeout = null;
-    // MODIF 30/12/2026 Lieven: Spacy achtergrondmuziek nodes & timer
     let spaceMusicInterval = null, spaceDroneOsc1 = null, spaceDroneOsc2 = null, spaceDroneGain = null;
     const DB_KEY = 'SpaceTables_Final_v33';
-    const DB_KEY_CAT = 'SpaceTables_Cat_v35';
+    const DB_KEY_CAT = 'SpaceTables_Cat_v36';
+    // MODIF 30/12/2026 Lieven: Aparte storage-key voor chronologische runs (max 20)
+    const DB_KEY_RUNS = 'SpaceTables_Runs_v36';
     const DESIRED_GAP = 280; 
 
     const alienShapes = [
@@ -242,7 +291,6 @@
         '<svg class="invader-svg" viewBox="0 0 8 8"><path d="M3 0h2v1H3zm1 1h2v1H4zM1 2h6v1H1zm0 1h1v1H1zm2 0h2v1H3zm3 0h1v1H6zm-5 1h6v1H1zm1 1h1v1H2zm3 0h1v1H5z"/></svg>'
     ];
 
-    /* MODIF 30/12/2026 Lieven: Fullscreen aanvragen op mobiel waar ondersteund */
     function requestMobileFullscreen() {
         const root = document.documentElement;
         try {
@@ -399,6 +447,48 @@
         return all[catKey] || [];
     }
 
+    /* MODIF 30/12/2026 Lieven: Chronologische run opslaan (max 20) */
+    function recordChronologicalRun() {
+        const runs = JSON.parse(localStorage.getItem(DB_KEY_RUNS) || '[]');
+        runs.push({
+            timestamp: new Date().toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' }),
+            options: getCategoryLabel(),
+            score: score,
+            time: elapsedSeconds,
+            errors: errorCount
+        });
+        const trimmed = runs.slice(-20);
+        localStorage.setItem(DB_KEY_RUNS, JSON.stringify(trimmed));
+    }
+
+    function openRecentRuns() {
+        const runs = JSON.parse(localStorage.getItem(DB_KEY_RUNS) || '[]');
+        let html = "<tr><th>#</th><th>TIJDSTIP</th><th>TAFELS / OPTIES</th><th>DUUR</th><th>FOUTEN</th><th style='text-align:right'>SCORE</th></tr>";
+        let sumScore = 0, sumTime = 0, sumErrors = 0;
+        if (runs.length === 0) {
+            html += "<tr><td colspan='6' style='text-align:center; padding:12px;'>Nog geen runs geregistreerd.</td></tr>";
+        } else {
+            runs.forEach((r, idx) => {
+                sumScore += Number(r.score || 0);
+                sumTime += Number(r.time || 0);
+                sumErrors += Number(r.errors || 0);
+                const errTxt = (r.errors === 0) ? "<span style='color:var(--alien-green)'>FLAWLESS</span>" : `<span style='color:var(--neon-pink)'>${r.errors}</span>`;
+                html += `<tr><td>${idx + 1}.</td><td>${r.timestamp || '-'}</td><td>${r.options}</td><td>${formatTime(r.time || 0)}</td><td>${errTxt}</td><td style='text-align:right'>${r.score}</td></tr>`;
+            });
+        }
+        document.getElementById('runs-table').innerHTML = html;
+        document.getElementById('runs-totals').innerHTML =
+            `<span>RUNS: ${runs.length}/20</span>` +
+            `<span style='color:var(--alien-green)'>TOTAAL SCORE: ${sumScore}</span>` +
+            `<span>TOTAAL TIJD: ${formatTime(sumTime)}</span>` +
+            `<span style='color:var(--neon-pink)'>TOTAAL FOUTEN: ${sumErrors}</span>`;
+        document.getElementById('runs-screen').style.display = 'flex';
+    }
+
+    function closeRecentRuns() {
+        document.getElementById('runs-screen').style.display = 'none';
+    }
+
     function formatTime(sec) {
         const m = String(Math.floor(sec / 60)).padStart(2, '0');
         const s = String(sec % 60).padStart(2, '0');
@@ -484,7 +574,6 @@
 
     function initAudio() { if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if(audioCtx.state === 'suspended') audioCtx.resume(); }
 
-    /* MODIF 30/12/2026 Lieven: Laser geluid zachter gezet */
     function playLaserSound() {
         if(noSound) return;
         initAudio();
@@ -501,7 +590,6 @@
         osc.stop(audioCtx.currentTime + 0.21);
     }
 
-    /* MODIF 30/12/2026 Lieven: Ambient spacy muziekje (drone + arpeggio) */
     function startSpaceMusic() {
         stopSpaceMusic();
         if (noSound || !gameActive || isPaused) return;
@@ -659,6 +747,7 @@
         score = 0; monsters = []; bossActive = false; bossHP = 15; bossMusicCount = 0;
         document.getElementById('menu-screen').style.display = 'none'; 
         document.getElementById('hof-screen').style.display = 'none';
+        document.getElementById('runs-screen').style.display = 'none';
         document.getElementById('game-over-screen').style.display = 'none';
         document.getElementById('game-container').style.display = 'block';
         document.getElementById('stats').style.display = 'block'; 
@@ -683,7 +772,7 @@
         const task = generateMathTask();
         const isRainbowChance = !isCompleteMode && Math.random() < 0.12;
         const viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-        const m = { x: -70, y: Math.random() * Math.max(80, viewH - 215) + 50, answer: task.answer, table: task.table, isDiv: task.isDiv, isRainbow: isRainbowChance, stage: 1, element: document.createElement('div') };
+        const m = { x: -105, y: Math.random() * Math.max(80, viewH - 235) + 50, answer: task.answer, table: task.table, isDiv: task.isDiv, isRainbow: isRainbowChance, stage: 1, element: document.createElement('div') };
         m.element.className = 'invader' + (m.isRainbow ? ' rainbow' : '');
         m.element.innerHTML = `<div class="math-bubble">${task.text}</div>${alienShapes[Math.floor(Math.random()*3)]}`;
         m.element.style.top = m.y + 'px';
@@ -785,9 +874,10 @@
     function update() {
         if(!gameActive || isPaused) return;
         let speed = (baseSpeed + (score / 15000)) * (penaltyActive ? 6 : 1);
+        const shipLimit = window.innerWidth >= 961 ? 105 : 65;
         monsters.forEach(m => {
             m.x += bossActive ? (baseSpeed * 0.3) : speed; m.element.style.left = m.x + 'px';
-            const limit = bossActive ? Math.max(280, window.innerWidth * 0.34) : 65;
+            const limit = bossActive ? Math.max(280, window.innerWidth * 0.34) : shipLimit;
             if(m.x > window.innerWidth - limit) endGame(false);
         });
         requestAnimationFrame(update);
@@ -795,6 +885,7 @@
 
     function endGame(win) {
         gameActive = false; clearTimeout(spawnTimeout); clearInterval(timerInterval); stopSpaceMusic();
+        recordChronologicalRun();
         document.getElementById('game-over-screen').style.display = 'flex';
         const title = document.getElementById('end-title');
         if(win) {
@@ -823,16 +914,18 @@
         renderHighscores('highscore-list-final', 10, catKey);
     }
 
+    /* MODIF 30/12/2026 Lieven: Hall of Fame toont tijd naast score en fouten */
     function renderHighscores(id, limit, catKey = null) {
         const s = getHighscoresForKey(catKey);
-        let h = "";
+        let h = "<tr><th>#</th><th>NAAM</th><th>TIJD</th><th>FOUTEN</th><th style='text-align:right'>SCORE</th></tr>";
         for(let i=0; i<limit; i++) {
             const e = s[i];
             if (!e) {
-                h += `<tr><td>${i+1}.</td><td>---</td><td>-</td><td style='text-align:right'>0</td></tr>`;
+                h += `<tr><td>${i+1}.</td><td>---</td><td>--:--</td><td>-</td><td style='text-align:right'>0</td></tr>`;
             } else {
+                const tTxt = (e.time !== undefined && e.time !== null) ? formatTime(e.time) : "--:--";
                 const errText = (e.errors === 0 || e.errors === undefined) ? "<span style='color:var(--alien-green)'>FLAWLESS</span>" : `<span style='color:var(--neon-pink)'>${e.errors} fout</span>`;
-                h += `<tr><td>${i+1}.</td><td>${e.name}</td><td>${errText}</td><td style='text-align:right'>${e.score}</td></tr>`;
+                h += `<tr><td>${i+1}.</td><td>${e.name}</td><td>${tTxt}</td><td>${errText}</td><td style='text-align:right'>${e.score}</td></tr>`;
             }
         }
         document.getElementById(id).innerHTML = h;
@@ -864,7 +957,7 @@
     function saveHighscore() {
         const input = document.getElementById('initials');
         const n = input.value.toUpperCase().trim() || "AAA";
-        const entry = { name: n, score: score, errors: errorCount };
+        const entry = { name: n, score: score, time: elapsedSeconds, errors: errorCount };
 
         let gen = JSON.parse(localStorage.getItem(DB_KEY) || '[]');
         gen.push(entry);
@@ -896,6 +989,7 @@
         const b = document.querySelector('.boss'); if(b) b.remove();
         document.getElementById('game-over-screen').style.display = 'none';
         document.getElementById('hof-screen').style.display = 'none';
+        document.getElementById('runs-screen').style.display = 'none';
         document.getElementById('game-container').style.display = 'none';
         document.getElementById('menu-screen').style.display = 'flex';
         updateStartHighscores();
