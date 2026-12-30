@@ -105,6 +105,7 @@
         .overlay { position: fixed; inset: 0; width: 100vw; height: var(--app-height, 100dvh); background: rgba(0,0,0,0.95); display: flex; align-items: center; justify-content: center; z-index: 20000; overflow-y: auto; pointer-events: auto; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
         .card { background: #050510; padding: 12px 16px; border: 3px solid var(--neon-blue); text-align: center; border-radius: 15px; width: 96%; max-width: 740px; max-height: 96%; overflow-y: auto; pointer-events: auto; box-sizing: border-box; }
 
+        /* MODIF 30/12/2026 Lieven: Alle kaders (menu, hall of fame, runs, game-over) schermvullend op mobiel */
         @media (max-width: 960px) and (orientation: landscape) {
             .overlay { padding: 0; align-items: stretch; }
             .card {
@@ -129,6 +130,7 @@
             .menu-action-row button { padding: 14px !important; font-size: 16px !important; }
             .hof-max-banner { font-size: 15px; padding: 8px 12px; }
             .runs-day-totals { font-size: 13px; }
+            /* MODIF 30/12/2026 Lieven: Mobiele onderbalk zonder kleine display-val, grotere toetsen, compactere FIRE */
             #ui-bottom { height: calc(82px + env(safe-area-inset-bottom)); gap: 4px; }
             .display-val { display: none; }
             .key { height: 68px; font-size: 29px; margin: 2px; border-radius: 10px; }
@@ -253,6 +255,7 @@
     <div id="boss-progress-container"><div id="boss-progress-fill"></div></div>
     <div id="hud-legend">SPATIE = VUUR &nbsp;|&nbsp; C/BACKSPACE = WIS</div>
     <button type="button" id="pause-btn" onclick="togglePause()">PAUZE</button>
+    <!-- MODIF 30/12/2026 Lieven: STOP logt afgebroken run enkel in LAST 20 met naam STO en huidige score -->
     <button type="button" id="abort-btn" onclick="abortRunToMenu()">STOP [X]</button>
     <div id="victory-announcement">SCORE: 0</div>
     <div id="stats" style="position:absolute; top:max(6px, env(safe-area-inset-top)); left:12px; color:var(--neon-blue); font-weight:bold; z-index:100; font-size: 13px; line-height: 1.35; pointer-events:none;">
@@ -470,11 +473,12 @@
         return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
-    /* MODIF 30/12/2026 Lieven: Chronologische run opslaan met huidige score (ook bij STOP) */
+    /* MODIF 30/12/2026 Lieven: Chronologische run opslaan met naam STO bij STOP (enkel in LAST 20) */
     function recordChronologicalRun(isAborted = false) {
         const now = new Date();
         const runs = JSON.parse(localStorage.getItem(DB_KEY_RUNS) || '[]');
         runs.push({
+            name: isAborted ? "STO" : "RUN",
             dateKey: getDateKey(now),
             timestamp: now.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' }),
             options: getCategoryLabel(),
@@ -496,11 +500,11 @@
     function openRecentRuns() {
         const runs = JSON.parse(localStorage.getItem(DB_KEY_RUNS) || '[]');
         const newestFirst = [...runs].reverse();
-        let html = "<tr><th>#</th><th>DATUM</th><th>TIJDSTIP</th><th>TAFELS / OPTIES</th><th>DUUR</th><th>FOUTEN</th><th style='text-align:right'>SCORE</th></tr>";
+        let html = "<tr><th>#</th><th>NAAM</th><th>DATUM</th><th>TIJDSTIP</th><th>TAFELS / OPTIES</th><th>DUUR</th><th>FOUTEN</th><th style='text-align:right'>SCORE</th></tr>";
         const dayTotals = {};
 
         if (newestFirst.length === 0) {
-            html += "<tr><td colspan='7' style='text-align:center; padding:12px;'>Nog geen runs geregistreerd.</td></tr>";
+            html += "<tr><td colspan='8' style='text-align:center; padding:12px;'>Nog geen runs geregistreerd.</td></tr>";
         } else {
             newestFirst.forEach((r, idx) => {
                 const dk = r.dateKey || getDateKey();
@@ -510,9 +514,10 @@
                 dayTotals[dk].time += Number(r.time || 0);
                 dayTotals[dk].errors += Number(r.errors || 0);
 
+                const nameTxt = r.aborted ? `<span style='color:var(--neon-pink);font-weight:bold;'>STO</span>` : (r.name || "RUN");
                 const errTxt = (r.errors === 0) ? "<span style='color:var(--alien-green)'>FLAWLESS</span>" : `<span style='color:var(--neon-pink)'>${r.errors}</span>`;
                 const stopBadge = r.aborted ? `<span class="stop-badge">STOP</span>` : "";
-                html += `<tr><td>${idx + 1}.</td><td>${formatDateDisplay(dk)}</td><td>${r.timestamp || '-'}</td><td>${r.options}</td><td>${formatTime(r.time || 0)}</td><td>${errTxt}</td><td style='text-align:right'>${r.score}${stopBadge}</td></tr>`;
+                html += `<tr><td>${idx + 1}.</td><td>${nameTxt}</td><td>${formatDateDisplay(dk)}</td><td>${r.timestamp || '-'}</td><td>${r.options}</td><td>${formatTime(r.time || 0)}</td><td>${errTxt}</td><td style='text-align:right'>${r.score}${stopBadge}</td></tr>`;
             });
         }
         document.getElementById('runs-table').innerHTML = html;
