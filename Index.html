@@ -11,26 +11,25 @@
     <title>Space Tables</title>
     <style>
         :root { --neon-blue: #00d2ff; --neon-pink: #ff0044; --alien-green: #0f0; --boss-red: #ff0000; }
-        /* MODIF 30/12/2026 Lieven: Android Chrome viewport-hoogte & safe-area fixes */
-        html, body { margin: 0; padding: 0; width: 100%; height: 100%; min-height: 100dvh; overflow: hidden; background-color: #000; position: fixed; font-family: 'Courier New', Courier, monospace; touch-action: manipulation; }
+        /* MODIF 30/12/2026 Lieven: Schermvullende hoogte via --app-height voor mobiel & desktop */
+        html, body { margin: 0; padding: 0; width: 100vw; height: var(--app-height, 100dvh); min-height: 100%; overflow: hidden; background-color: #000; position: fixed; inset: 0; font-family: 'Courier New', Courier, monospace; touch-action: manipulation; }
         
         /* Geoptimaliseerde Splash Image Styling */
         #splash-screen {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100vw;
-            height: 100%;
+            height: var(--app-height, 100dvh);
             object-fit: contain;
             background-color: #000;
             z-index: 25000;
             cursor: pointer;
         }
 
-        #landscape-guard { position: fixed; top: 0; left: 0; width: 100vw; height: 100%; background: #050510; color: #fff; z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+        #landscape-guard { position: fixed; inset: 0; width: 100vw; height: var(--app-height, 100dvh); background: #050510; color: #fff; z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
         @media screen and (orientation: portrait) { #landscape-guard { display: flex; pointer-events: auto; } }
 
-        #game-container { position: relative; width: 100%; height: var(--app-height, 100dvh); display: none; background: radial-gradient(circle at center, #1b2735 0%, #000 100%); overflow: hidden; }
+        #game-container { position: relative; width: 100vw; height: var(--app-height, 100dvh); display: none; background: radial-gradient(circle at center, #1b2735 0%, #000 100%); overflow: hidden; }
 
         /* MODIF 30/12/2026 Lieven: Sterrenhemel canvas en fonkel-animatie altijd klik-doorlatend */
         #starfield-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none !important; }
@@ -63,24 +62,9 @@
             opacity: 0;
             transition: opacity 0.1s ease, transform 0.12s ease, color 0.12s ease, text-shadow 0.12s ease;
         }
-        #space-input-display.active {
-            opacity: 0.88;
-            transform: translate(-50%, -50%) scale(1);
-        }
-        #space-input-display.fire-hit {
-            opacity: 1;
-            color: var(--alien-green);
-            -webkit-text-stroke: 3px #ffffff;
-            text-shadow: 0 0 35px var(--alien-green), 0 0 90px var(--alien-green);
-            transform: translate(-50%, -50%) scale(1.22);
-        }
-        #space-input-display.fire-miss {
-            opacity: 1;
-            color: var(--neon-pink);
-            -webkit-text-stroke: 3px #ffffff;
-            text-shadow: 0 0 35px var(--neon-pink), 0 0 90px var(--boss-red);
-            transform: translate(-50%, -50%) scale(0.88);
-        }
+        #space-input-display.active { opacity: 0.88; transform: translate(-50%, -50%) scale(1); }
+        #space-input-display.fire-hit { opacity: 1; color: var(--alien-green); -webkit-text-stroke: 3px #ffffff; text-shadow: 0 0 35px var(--alien-green), 0 0 90px var(--alien-green); transform: translate(-50%, -50%) scale(1.22); }
+        #space-input-display.fire-miss { opacity: 1; color: var(--neon-pink); -webkit-text-stroke: 3px #ffffff; text-shadow: 0 0 35px var(--neon-pink), 0 0 90px var(--boss-red); transform: translate(-50%, -50%) scale(0.88); }
         
         #boss-progress-container { position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: rgba(255,255,255,0.1); z-index: 1000; pointer-events: none; }
         #boss-progress-fill { width: 0%; height: 100%; background: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); transition: width 0.3s; }
@@ -97,33 +81,31 @@
         .rainbow .invader-svg { animation: rainbowAnim 0.3s infinite linear; }
         @keyframes rainbowAnim { 0% { fill: #f00; } 33% { fill: #0f0; } 66% { fill: #00f; } 100% { fill: #f00; } }
 
-        /* MODIF 30/12/2026 Lieven: Schaalbare, zeer grote eindbaas op elk schermformaat */
         .boss { position: absolute; width: clamp(280px, 34vw, 520px); height: clamp(220px, 36vh, 410px); z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
         .boss-svg { width: clamp(220px, 28vw, 440px); height: clamp(150px, 24vh, 300px); fill: var(--boss-red); filter: drop-shadow(0 0 35px var(--boss-red)); }
         .boss-hp { width: 92%; height: 18px; background: #333; border: 2px solid #fff; margin-top: 10px; border-radius: 8px; overflow: hidden; }
         #boss-hp-fill { width: 100%; height: 100%; background: var(--boss-red); transition: width 0.1s; }
 
-        /* MODIF 30/12/2026 Lieven: Compacte knoppen voor Android Chrome landscape */
-        #abort-btn { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 10050; background: var(--neon-pink); color: #fff; border: 2px solid #fff; padding: 6px 11px; font-size: 12px; font-weight: bold; border-radius: 8px; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
-        #pause-btn { position: absolute; top: max(8px, env(safe-area-inset-top)); right: calc(max(10px, env(safe-area-inset-right)) + 98px); z-index: 10050; background: var(--neon-blue); color: #000; border: 2px solid #fff; padding: 6px 11px; font-size: 12px; font-weight: bold; border-radius: 8px; cursor: pointer; display: none; pointer-events: auto; touch-action: manipulation; }
+        /* MODIF 30/12/2026 Lieven: Grotere & beter trefbare actieknoppen */
+        #abort-btn { position: absolute; top: max(6px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); z-index: 10050; background: var(--neon-pink); color: #fff; border: 2px solid #fff; padding: 9px 14px; font-size: 13px; font-weight: bold; border-radius: 9px; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+        #pause-btn { position: absolute; top: max(6px, env(safe-area-inset-top)); right: calc(max(8px, env(safe-area-inset-right)) + 112px); z-index: 10050; background: var(--neon-blue); color: #000; border: 2px solid #fff; padding: 9px 14px; font-size: 13px; font-weight: bold; border-radius: 9px; cursor: pointer; display: none; pointer-events: auto; touch-action: manipulation; }
 
-        /* MODIF 30/12/2026 Lieven: Compactere onderbalk met safe-area voor Android Chrome */
-        #ui-bottom { position: fixed; bottom: 0; left: 0; width: 100%; height: calc(56px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #111; border-top: 2px solid var(--neon-blue); display: flex; align-items: center; justify-content: space-evenly; padding-left: 4px; padding-right: 4px; z-index: 10050; box-sizing: border-box; pointer-events: auto; touch-action: manipulation; }
-        .display-val { width: 52px; text-align: center; font-size: 22px; color: #fff; font-weight: bold; border-right: 2px solid #333; }
-        .key { flex: 1; margin: 2px; height: 44px; background: #222; border: 1px solid var(--neon-blue); color: var(--neon-blue); font-size: 19px; display: flex; align-items: center; justify-content: center; border-radius: 7px; cursor: pointer; user-select: none; pointer-events: auto; touch-action: manipulation; }
+        /* MODIF 30/12/2026 Lieven: Grotere toetsen en onderbalk voor mobiel */
+        #ui-bottom { position: fixed; bottom: 0; left: 0; width: 100vw; height: calc(74px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #111; border-top: 2px solid var(--neon-blue); display: flex; align-items: center; justify-content: space-evenly; padding-left: 4px; padding-right: 4px; z-index: 10050; box-sizing: border-box; pointer-events: auto; touch-action: manipulation; }
+        .display-val { width: 64px; text-align: center; font-size: 28px; color: #fff; font-weight: bold; border-right: 2px solid #333; }
+        .key { flex: 1; margin: 2px; height: 60px; background: #222; border: 1.5px solid var(--neon-blue); color: var(--neon-blue); font-size: 25px; font-weight: bold; display: flex; align-items: center; justify-content: center; border-radius: 9px; cursor: pointer; user-select: none; pointer-events: auto; touch-action: manipulation; }
         .key:active { background: var(--neon-blue); color: #000; }
 
-        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: flex; align-items: center; justify-content: center; z-index: 20000; overflow-y: auto; pointer-events: auto; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
-        .card { background: #050510; padding: 10px 14px; border: 3px solid var(--neon-blue); text-align: center; border-radius: 15px; width: 94%; max-width: 540px; max-height: 94%; overflow-y: auto; pointer-events: auto; }
-        .table-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 6px 0; }
-        .table-btn { padding: 7px; border: 2px solid var(--neon-blue); background: transparent; color: white; border-radius: 8px; font-size: 15px; font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+        .overlay { position: fixed; inset: 0; width: 100vw; height: var(--app-height, 100dvh); background: rgba(0,0,0,0.95); display: flex; align-items: center; justify-content: center; z-index: 20000; overflow-y: auto; pointer-events: auto; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; }
+        .card { background: #050510; padding: 10px 14px; border: 3px solid var(--neon-blue); text-align: center; border-radius: 15px; width: 96%; max-width: 580px; max-height: 96%; overflow-y: auto; pointer-events: auto; }
+        .table-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0; }
+        .table-btn { padding: 10px 6px; border: 2px solid var(--neon-blue); background: transparent; color: white; border-radius: 9px; font-size: 17px; font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
         .table-btn.active { background: var(--neon-blue); color: #000; font-weight: bold; }
         .highscore-table { width: 100%; font-size: 11px; color: var(--neon-blue); margin: 6px 0; border-collapse: collapse; text-align: left; }
         .highscore-table td { padding: 2px 4px; border-bottom: 1px solid rgba(0,210,255,0.15); }
         .hof-max-banner { background: rgba(0,255,0,0.1); border: 1px solid var(--alien-green); color: var(--alien-green); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 8px; }
-        /* MODIF 30/12/2026 Lieven: Legenda styling */
         .legend-bar { font-size: 10px; color: #9ecfff; background: rgba(0,210,255,0.08); border: 1px solid rgba(0,210,255,0.3); border-radius: 6px; padding: 4px 8px; margin-top: 8px; }
-        #hud-legend { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font-size: 10px; color: rgba(158,207,255,0.85); background: rgba(0,0,0,0.55); border: 1px solid rgba(0,210,255,0.3); border-radius: 6px; padding: 3px 8px; z-index: 100; pointer-events: none; white-space: nowrap; }
+        #hud-legend { position: absolute; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font-size: 10px; color: rgba(158,207,255,0.85); background: rgba(0,0,0,0.55); border: 1px solid rgba(0,210,255,0.3); border-radius: 6px; padding: 3px 8px; z-index: 100; pointer-events: none; white-space: nowrap; }
     </style>
 </head>
 <body>
@@ -134,7 +116,7 @@
     <p>Landscape modus vereist.</p>
 </div>
 
-<img src="Splash.jpeg" id="splash-screen" alt="Space Tables Splash" onclick="this.style.display='none'; initAudio(); syncViewportHeight();">
+<img src="Splash.jpeg" id="splash-screen" alt="Space Tables Splash" onclick="this.style.display='none'; initAudio(); syncViewportHeight(); requestMobileFullscreen();">
 
 <div id="menu-screen" class="overlay">
     <div class="card">
@@ -156,11 +138,11 @@
         <div style="margin: 6px 0; color: #fff; font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: left;">
             <label style="cursor:pointer"><input type="checkbox" id="check-division" onchange="updateStartHighscores()"> DEELTAFELS</label>
             <label style="cursor:pointer; color:var(--alien-green)"><input type="checkbox" id="check-complete" onchange="updateStartHighscores()"> COMPLETE MODE</label>
-            <label style="cursor:pointer"><input type="checkbox" id="check-nosound"> NO SOUND</label>
+            <label style="cursor:pointer" onchange="syncSpaceMusicState()"><input type="checkbox" id="check-nosound"> NO SOUND</label>
             <label style="cursor:pointer; color:var(--neon-blue)"><input type="checkbox" id="check-pause"> PAUZE-KNOP</label>
         </div>
         <div style="margin-bottom:8px">
-             <select id="speed-select" onchange="updateStartHighscores()" style="background:#000; color:var(--neon-blue); border:1px solid var(--neon-blue); padding:5px; font-family:inherit; width: 100%;">
+             <select id="speed-select" onchange="updateStartHighscores()" style="background:#000; color:var(--neon-blue); border:1px solid var(--neon-blue); padding:6px; font-family:inherit; width: 100%;">
                 <option value="0.5">SLOWMO</option>
                 <option value="0.9">REKRUUT</option>
                 <option value="1.4" selected>SOLDAAT</option>
@@ -168,10 +150,9 @@
             </select>
         </div>
         <div style="display:flex; gap:8px;">
-            <button type="button" onclick="openHallOfFame()" style="background:var(--neon-blue); color:#000; border:none; padding:11px; width:40%; border-radius:10px; font-weight:bold; font-size: 13px; cursor: pointer;">HALL OF FAME</button>
-            <button type="button" onclick="startGame()" style="background:var(--alien-green); border:none; padding:11px; width:60%; border-radius:10px; font-weight:bold; font-size: 17px; cursor: pointer;">START MISSIE</button>
+            <button type="button" onclick="openHallOfFame()" style="background:var(--neon-blue); color:#000; border:none; padding:13px; width:40%; border-radius:10px; font-weight:bold; font-size: 14px; cursor: pointer;">HALL OF FAME</button>
+            <button type="button" onclick="startGame()" style="background:var(--alien-green); border:none; padding:13px; width:60%; border-radius:10px; font-weight:bold; font-size: 18px; cursor: pointer;">START MISSIE</button>
         </div>
-        <!-- MODIF 30/12/2026 Lieven: Legenda toetsenbordbediening -->
         <div class="legend-bar">
             <strong>LEGENDA:</strong> [0-9] cijfers &nbsp;|&nbsp; <strong>[SPATIE] = VUUR</strong> &nbsp;|&nbsp; [Backspace / C / Esc] wissen
         </div>
@@ -184,7 +165,7 @@
         <div id="hof-subtitle" style="color: var(--alien-green); font-size: 11px; margin-bottom: 6px;"></div>
         <div id="hof-max-score" class="hof-max-banner">MAX MOGELIJKE SCORE: -</div>
         <table id="hof-table" class="highscore-table"></table>
-        <button type="button" onclick="closeHallOfFame()" style="background:#fff; border:none; padding:10px; width:100%; border-radius:10px; font-weight:bold; margin-top:8px; cursor:pointer;">TERUG NAAR MENU</button>
+        <button type="button" onclick="closeHallOfFame()" style="background:#fff; border:none; padding:12px; width:100%; border-radius:10px; font-weight:bold; margin-top:8px; cursor:pointer;">TERUG NAAR MENU</button>
     </div>
 </div>
 
@@ -199,26 +180,24 @@
         <div id="new-record-input" style="display:none; margin: 8px 0; background: rgba(0,210,255,0.1); padding: 10px; border-radius: 10px;">
             <p style="color:var(--alien-green); margin:0 0 6px 0; font-weight:bold;">NIEUW RECORD!</p>
             <input type="text" id="initials" maxlength="3" placeholder="AAA" style="width:100px; text-align:center; background:#fff; color:#000; border:none; font-size:22px; text-transform:uppercase; padding:8px; border-radius: 5px;">
-            <button type="button" onclick="saveHighscore()" style="padding:10px 20px; background:var(--alien-green); border:none; font-weight:bold; border-radius: 5px; margin-top:8px; width:100%; cursor:pointer; font-size:16px;">SAVE</button>
+            <button type="button" onclick="saveHighscore()" style="padding:12px 20px; background:var(--alien-green); border:none; font-weight:bold; border-radius: 5px; margin-top:8px; width:100%; cursor:pointer; font-size:16px;">SAVE</button>
         </div>
         <div id="final-hs-label" style="font-size: 11px; color: var(--alien-green);"></div>
         <table id="highscore-list-final" class="highscore-table"></table>
-        <button type="button" onclick="resetToMenu()" style="background:#fff; border:none; padding:10px; width:100%; border-radius:10px; font-weight:bold; margin-top:8px; cursor:pointer;">MENU</button>
+        <button type="button" onclick="resetToMenu()" style="background:#fff; border:none; padding:12px; width:100%; border-radius:10px; font-weight:bold; margin-top:8px; cursor:pointer;">MENU</button>
     </div>
 </div>
 
 <div id="game-container">
     <canvas id="starfield-canvas"></canvas>
     <div id="twinkle-layer"></div>
-    <!-- MODIF 30/12/2026 Lieven: Grote invoer in de ruimte -->
     <div id="space-input-display"></div>
     <div id="boss-progress-container"><div id="boss-progress-fill"></div></div>
-    <!-- MODIF 30/12/2026 Lieven: Korte legenda op het speelscherm -->
     <div id="hud-legend">SPATIE = VUUR &nbsp;|&nbsp; C/BACKSPACE = WIS</div>
     <button type="button" id="pause-btn" onclick="togglePause()">PAUZE</button>
     <button type="button" id="abort-btn" onclick="resetToMenu()">STOP [X]</button>
     <div id="victory-announcement">SCORE: 0</div>
-    <div id="stats" style="position:absolute; top:max(8px, env(safe-area-inset-top)); left:12px; color:var(--neon-blue); font-weight:bold; z-index:100; font-size: 13px; line-height: 1.35; pointer-events:none;">
+    <div id="stats" style="position:absolute; top:max(6px, env(safe-area-inset-top)); left:12px; color:var(--neon-blue); font-weight:bold; z-index:100; font-size: 13px; line-height: 1.35; pointer-events:none;">
         SCORE: <span id="score-val">0</span><br>
         <span style="color:#fff;">TIJD: <span id="timer-val">00:00</span></span> &nbsp;
         <span style="color:var(--neon-pink);">FOUT: <span id="error-val">0</span></span>
@@ -238,8 +217,8 @@
             <button type="button" class="key" onclick="press('9')">9</button>
             <button type="button" class="key" onclick="press('0')">0</button>
         </div>
-        <button type="button" class="key" style="background:#400; color:#f88; flex:0.7;" onclick="press('C')">X</button>
-        <button type="button" class="key" style="background:#0044cc; color:#fff; flex:1.5;" onclick="submit()">FIRE</button>
+        <button type="button" class="key" style="background:#400; color:#f88; flex:0.85;" onclick="press('C')">X</button>
+        <button type="button" class="key" style="background:#0044cc; color:#fff; flex:1.7;" onclick="submit()">FIRE</button>
     </div>
 </div>
 
@@ -250,8 +229,9 @@
     let isPaused = false, showPauseBtn = false, elapsedSeconds = 0, timerInterval = null;
     let errorCount = 0;
     let stars = [], starAnimId = null;
-    // MODIF 30/12/2026 Lieven: Timer voor ruimte-feedback bij vuren
     let spaceFeedbackTimeout = null;
+    // MODIF 30/12/2026 Lieven: Spacy achtergrondmuziek nodes & timer
+    let spaceMusicInterval = null, spaceDroneOsc1 = null, spaceDroneOsc2 = null, spaceDroneGain = null;
     const DB_KEY = 'SpaceTables_Final_v33';
     const DB_KEY_CAT = 'SpaceTables_Cat_v35';
     const DESIRED_GAP = 280; 
@@ -262,7 +242,18 @@
         '<svg class="invader-svg" viewBox="0 0 8 8"><path d="M3 0h2v1H3zm1 1h2v1H4zM1 2h6v1H1zm0 1h1v1H1zm2 0h2v1H3zm3 0h1v1H6zm-5 1h6v1H1zm1 1h1v1H2zm3 0h1v1H5z"/></svg>'
     ];
 
-    /* MODIF 30/12/2026 Lieven: Synchroniseer onderbalk-display met extra grote invoer in de ruimte */
+    /* MODIF 30/12/2026 Lieven: Fullscreen aanvragen op mobiel waar ondersteund */
+    function requestMobileFullscreen() {
+        const root = document.documentElement;
+        try {
+            if (!document.fullscreenElement && root.requestFullscreen) {
+                root.requestFullscreen().catch(() => {});
+            } else if (!document.webkitFullscreenElement && root.webkitRequestFullscreen) {
+                root.webkitRequestFullscreen();
+            }
+        } catch (e) {}
+    }
+
     function updateInputDisplays(feedbackClass = "") {
         document.getElementById('display-val').innerText = currentInput || "-";
         const spaceEl = document.getElementById('space-input-display');
@@ -300,7 +291,7 @@
         if (!canvas || !twinkleLayer) return;
         const viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
         const w = canvas.width = window.innerWidth;
-        const h = canvas.height = Math.max(100, viewH - 58);
+        const h = canvas.height = Math.max(100, viewH - 76);
         stars = [];
         const count = Math.min(180, Math.floor((w * h) / 6500));
         for (let i = 0; i < count; i++) {
@@ -389,13 +380,10 @@
             }
         });
 
-        if (comp) {
-            return taskSum;
-        }
+        if (comp) return taskSum;
         const threshold = getBossThresholdForSpeed(spd);
         const avgTaskPts = taskSum / Math.max(1, taskCount);
-        const bossPoints = 15 * avgTaskPts;
-        return Math.round(threshold + bossPoints);
+        return Math.round(threshold + 15 * avgTaskPts);
     }
 
     function getBossThresholdForSpeed(spd) {
@@ -435,12 +423,8 @@
 
     function getMonsterPenaltyPoints(m) {
         if (!m) return calculateTaskPoints(selectedTables[0] || 1, useDivision);
-        if (bossActive) {
-            return calculateTaskPoints(m.currentTable || 1, !!m.currentIsDiv);
-        }
-        if (m.isRainbow) {
-            return 150;
-        }
+        if (bossActive) return calculateTaskPoints(m.currentTable || 1, !!m.currentIsDiv);
+        if (m.isRainbow) return 150;
         return calculateTaskPoints(m.table || 1, !!m.isDiv);
     }
 
@@ -451,12 +435,11 @@
         const ann = document.getElementById('victory-announcement');
         if (isPaused) {
             clearTimeout(spawnTimeout);
+            stopSpaceMusic();
             const visibleTargets = monsters.filter(m => m && m.element && m.x > -60 && m.x < window.innerWidth);
             if (visibleTargets.length > 0) {
                 let totalPenalty = 0;
-                visibleTargets.forEach(m => {
-                    totalPenalty += getMonsterPenaltyPoints(m);
-                });
+                visibleTargets.forEach(m => { totalPenalty += getMonsterPenaltyPoints(m); });
                 errorCount += visibleTargets.length;
                 score = Math.max(0, score - totalPenalty);
                 document.getElementById('error-val').innerText = errorCount;
@@ -471,12 +454,12 @@
             btn.innerText = "PAUZE";
             btn.style.background = "var(--neon-blue)";
             ann.style.display = 'none';
+            startSpaceMusic();
             if (!bossActive) spawn();
             requestAnimationFrame(update);
         }
     }
 
-    /* MODIF 30/12/2026 Lieven: Enkel Spatie vuurt; Enter wordt tijdens spel geblokkeerd */
     window.addEventListener('keydown', (e) => {
         if (!gameActive) return;
         if (e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter') {
@@ -501,12 +484,86 @@
 
     function initAudio() { if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if(audioCtx.state === 'suspended') audioCtx.resume(); }
 
+    /* MODIF 30/12/2026 Lieven: Laser geluid zachter gezet */
     function playLaserSound() {
-        if(noSound) return; initAudio(); const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
-        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.2);
-        g.gain.setValueAtTime(0.3, audioCtx.currentTime); g.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.25);
-        osc.connect(g); g.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.25);
+        if(noSound) return;
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(840, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.16);
+        g.gain.setValueAtTime(0.085, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.21);
+    }
+
+    /* MODIF 30/12/2026 Lieven: Ambient spacy muziekje (drone + arpeggio) */
+    function startSpaceMusic() {
+        stopSpaceMusic();
+        if (noSound || !gameActive || isPaused) return;
+        initAudio();
+        try {
+            spaceDroneGain = audioCtx.createGain();
+            spaceDroneGain.gain.setValueAtTime(0.025, audioCtx.currentTime);
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(520, audioCtx.currentTime);
+
+            spaceDroneOsc1 = audioCtx.createOscillator();
+            spaceDroneOsc1.type = 'sine';
+            spaceDroneOsc1.frequency.setValueAtTime(110, audioCtx.currentTime);
+
+            spaceDroneOsc2 = audioCtx.createOscillator();
+            spaceDroneOsc2.type = 'triangle';
+            spaceDroneOsc2.frequency.setValueAtTime(164.81, audioCtx.currentTime);
+
+            spaceDroneOsc1.connect(filter);
+            spaceDroneOsc2.connect(filter);
+            filter.connect(spaceDroneGain);
+            spaceDroneGain.connect(audioCtx.destination);
+
+            spaceDroneOsc1.start();
+            spaceDroneOsc2.start();
+
+            const notes = [220, 277.18, 329.63, 440, 329.63, 293.66, 246.94, 329.63];
+            let step = 0;
+            spaceMusicInterval = setInterval(() => {
+                if (noSound || !gameActive || isPaused || !audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(notes[step % notes.length], now);
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.linearRampToValueAtTime(0.024, now + 0.08);
+                g.gain.exponentialRampToValueAtTime(0.0008, now + 0.52);
+                osc.connect(g);
+                g.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.55);
+                step++;
+            }, 460);
+        } catch (e) {}
+    }
+
+    function stopSpaceMusic() {
+        clearInterval(spaceMusicInterval);
+        spaceMusicInterval = null;
+        try {
+            if (spaceDroneOsc1) { spaceDroneOsc1.stop(); spaceDroneOsc1.disconnect(); spaceDroneOsc1 = null; }
+            if (spaceDroneOsc2) { spaceDroneOsc2.stop(); spaceDroneOsc2.disconnect(); spaceDroneOsc2 = null; }
+            if (spaceDroneGain) { spaceDroneGain.disconnect(); spaceDroneGain = null; }
+        } catch (e) {}
+    }
+
+    function syncSpaceMusicState() {
+        noSound = document.getElementById('check-nosound').checked;
+        if (noSound || !gameActive || isPaused) stopSpaceMusic();
+        else startSpaceMusic();
     }
 
     function playImperialMarch() {
@@ -516,7 +573,7 @@
         march.forEach(n => {
             const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
             osc.type = 'square'; osc.frequency.setValueAtTime(n.f, time);
-            g.gain.setValueAtTime(0.08, time); g.gain.exponentialRampToValueAtTime(0.01, time + n.d);
+            g.gain.setValueAtTime(0.05, time); g.gain.exponentialRampToValueAtTime(0.005, time + n.d);
             osc.connect(g); g.connect(audioCtx.destination); osc.start(time); osc.stop(time + n.d); time += n.d;
         });
         if(bossMusicCount < 2) setTimeout(playImperialMarch, 5000);
@@ -548,9 +605,7 @@
         return taskObj.isDiv ? { text: `${taskObj.t * taskObj.n}:${taskObj.t}`, answer: taskObj.n, table: taskObj.t, isDiv: true } : { text: `${taskObj.t}x${taskObj.n}`, answer: taskObj.t * taskObj.n, table: taskObj.t, isDiv: false };
     }
 
-    function getBossThreshold() {
-        return getBossThresholdForSpeed(baseSpeed);
-    }
+    function getBossThreshold() { return getBossThresholdForSpeed(baseSpeed); }
 
     function calculateTaskPoints(tableNum, isDivision) {
         let basePts = (tableNum === 1 || tableNum === 10) ? 1 : tableNum;
@@ -586,6 +641,7 @@
         if(!selectedTables.length) return alert("Kies tafels!");
         initAudio(); 
         syncViewportHeight();
+        requestMobileFullscreen();
         baseSpeed = parseFloat(document.getElementById('speed-select').value); 
         useDivision = document.getElementById('check-division').checked; 
         noSound = document.getElementById('check-nosound').checked;
@@ -614,6 +670,7 @@
         updateBossSlider(); 
         gameActive = true; 
         initStarfield();
+        startSpaceMusic();
         startTimer();
         spawn(); 
         update();
@@ -626,7 +683,7 @@
         const task = generateMathTask();
         const isRainbowChance = !isCompleteMode && Math.random() < 0.12;
         const viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-        const m = { x: -70, y: Math.random() * Math.max(80, viewH - 190) + 50, answer: task.answer, table: task.table, isDiv: task.isDiv, isRainbow: isRainbowChance, stage: 1, element: document.createElement('div') };
+        const m = { x: -70, y: Math.random() * Math.max(80, viewH - 215) + 50, answer: task.answer, table: task.table, isDiv: task.isDiv, isRainbow: isRainbowChance, stage: 1, element: document.createElement('div') };
         m.element.className = 'invader' + (m.isRainbow ? ' rainbow' : '');
         m.element.innerHTML = `<div class="math-bubble">${task.text}</div>${alienShapes[Math.floor(Math.random()*3)]}`;
         m.element.style.top = m.y + 'px';
@@ -642,7 +699,7 @@
         monsters.forEach(m => m.element.remove()); monsters = [];
         const viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
         const bossH = Math.min(410, Math.max(220, viewH * 0.42));
-        const b = { x: -340, y: Math.max(30, (viewH - 60 - bossH) / 2), element: document.createElement('div'), hp: 15 };
+        const b = { x: -340, y: Math.max(30, (viewH - 78 - bossH) / 2), element: document.createElement('div'), hp: 15 };
         b.element.className = 'boss';
         b.element.innerHTML = `<svg class="boss-svg" viewBox="0 0 11 8"><path d="M4 0h3v1H4zM2 1h7v1H2zM1 2h9v1H1zM0 3h2v1h1v1h5V4h1V3h2v3h-1v1H9v1H8V7H3v1H2V7H1V6H0V3zM2 3h1v1H2zm6 0h1v1H8z"/></svg><div class="math-bubble" id="boss-math"></div><div class="boss-hp"><div id="boss-hp-fill"></div></div>`;
         b.element.style.top = b.y + 'px';
@@ -715,7 +772,7 @@
     }
 
     function bossVictorySequence(boss) {
-        gameActive = false; bossActive = false; clearInterval(timerInterval);
+        gameActive = false; bossActive = false; clearInterval(timerInterval); stopSpaceMusic();
         const v = document.getElementById('victory-announcement');
         v.innerText = "BAAS VERSLAGEN!\nSCORE: " + score; v.style.display = 'block';
         let count = 0;
@@ -737,7 +794,7 @@
     }
 
     function endGame(win) {
-        gameActive = false; clearTimeout(spawnTimeout); clearInterval(timerInterval);
+        gameActive = false; clearTimeout(spawnTimeout); clearInterval(timerInterval); stopSpaceMusic();
         document.getElementById('game-over-screen').style.display = 'flex';
         const title = document.getElementById('end-title');
         if(win) {
@@ -832,6 +889,7 @@
         gameActive = false; bossActive = false; isPaused = false;
         clearTimeout(spawnTimeout); clearInterval(timerInterval);
         clearTimeout(spaceFeedbackTimeout);
+        stopSpaceMusic();
         currentInput = "";
         updateInputDisplays();
         monsters.forEach(m => m.element && m.element.remove()); monsters = [];
