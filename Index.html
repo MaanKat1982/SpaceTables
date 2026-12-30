@@ -120,11 +120,20 @@
                 flex-direction: column;
                 justify-content: space-between;
             }
+            .card h2 { font-size: 26px !important; }
             .table-grid { gap: 8px; margin: 6px 0; }
-            .table-btn { padding: 12px 6px; font-size: 20px; border-radius: 10px; }
+            .table-btn { padding: 12px 6px; font-size: 21px; border-radius: 10px; }
             .highscore-table { font-size: 13px; margin: 4px 0; }
-            .menu-options-grid { font-size: 14px !important; gap: 8px !important; }
-            .menu-action-row button { padding: 13px !important; font-size: 15px !important; }
+            .highscore-table th { font-size: 12px; }
+            .menu-options-grid { font-size: 15px !important; gap: 8px !important; }
+            .menu-action-row button { padding: 14px !important; font-size: 16px !important; }
+            .hof-max-banner { font-size: 15px; padding: 8px 12px; }
+            .runs-day-totals { font-size: 13px; }
+            #ui-bottom { height: calc(82px + env(safe-area-inset-bottom)); gap: 4px; }
+            .display-val { display: none; }
+            .key { height: 68px; font-size: 29px; margin: 2px; border-radius: 10px; }
+            .key-clear { flex: 0.9 !important; font-size: 24px !important; }
+            .key-fire { flex: 1.05 !important; font-size: 19px !important; }
         }
 
         .table-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0; }
@@ -136,11 +145,11 @@
         .hof-max-banner { background: rgba(0,255,0,0.1); border: 1px solid var(--alien-green); color: var(--alien-green); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 8px; }
         .legend-bar { font-size: 11px; color: #9ecfff; background: rgba(0,210,255,0.08); border: 1px solid rgba(0,210,255,0.3); border-radius: 6px; padding: 5px 8px; margin-top: 6px; }
         #hud-legend { position: absolute; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font-size: 10px; color: rgba(158,207,255,0.85); background: rgba(0,0,0,0.55); border: 1px solid rgba(0,210,255,0.3); border-radius: 6px; padding: 3px 8px; z-index: 100; pointer-events: none; white-space: nowrap; }
-        .runs-scroll { max-height: 54vh; overflow-y: auto; border: 1px solid rgba(0,210,255,0.25); border-radius: 8px; padding: 4px; }
-        /* MODIF 30/12/2026 Lieven: Dag-optellingen styling */
+        .runs-scroll { flex: 1; min-height: 120px; max-height: 54vh; overflow-y: auto; border: 1px solid rgba(0,210,255,0.25); border-radius: 8px; padding: 4px; }
         .runs-day-totals { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(0,210,255,0.12); border: 1px solid var(--neon-blue); color: #fff; font-size: 11px; display: flex; flex-direction: column; gap: 5px; text-align: left; }
         .runs-day-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-bottom: 4px; border-bottom: 1px solid rgba(0,210,255,0.2); }
         .runs-day-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .stop-badge { display: inline-block; margin-left: 5px; padding: 1px 4px; font-size: 9px; border-radius: 4px; background: rgba(255,0,68,0.2); border: 1px solid var(--neon-pink); color: var(--neon-pink); font-weight: bold; }
     </style>
 </head>
 <body>
@@ -186,7 +195,8 @@
         </div>
         <div class="menu-action-row" style="display:flex; gap:6px;">
             <button type="button" onclick="openHallOfFame()" style="background:var(--neon-blue); color:#000; border:none; padding:12px 8px; width:28%; border-radius:10px; font-weight:bold; font-size: 13px; cursor: pointer;">HALL OF FAME</button>
-            <button type="button" onclick="openRecentRuns()" style="background:#223366; color:#fff; border:1.5px solid var(--neon-blue); padding:12px 8px; width:28%; border-radius:10px; font-weight:bold; font-size: 13px; cursor: pointer;">LAATSTE 20</button>
+            <!-- MODIF 30/12/2026 Lieven: Knop hernoemd naar LAST 20 -->
+            <button type="button" onclick="openRecentRuns()" style="background:#223366; color:#fff; border:1.5px solid var(--neon-blue); padding:12px 8px; width:28%; border-radius:10px; font-weight:bold; font-size: 13px; cursor: pointer;">LAST 20</button>
             <button type="button" onclick="startGame()" style="background:var(--alien-green); border:none; padding:12px 8px; width:44%; border-radius:10px; font-weight:bold; font-size: 17px; cursor: pointer;">START MISSIE</button>
         </div>
         <div class="legend-bar">
@@ -205,10 +215,9 @@
     </div>
 </div>
 
-<!-- MODIF 30/12/2026 Lieven: Aparte chronologische Hall of Fame met datumkolom, nieuwste bovenaan en optellingen per dag -->
 <div id="runs-screen" class="overlay" style="display:none; z-index: 20004;">
     <div class="card">
-        <h2 style="color: var(--neon-blue); margin: 0 0 4px 0;">LAATSTE 20 RUNS</h2>
+        <h2 style="color: var(--neon-blue); margin: 0 0 4px 0;">LAST 20</h2>
         <div style="color: var(--alien-green); font-size: 11px; margin-bottom: 6px;">Meest recente run bovenaan • Optellingen per dag</div>
         <div class="runs-scroll">
             <table id="runs-table" class="highscore-table"></table>
@@ -244,7 +253,7 @@
     <div id="boss-progress-container"><div id="boss-progress-fill"></div></div>
     <div id="hud-legend">SPATIE = VUUR &nbsp;|&nbsp; C/BACKSPACE = WIS</div>
     <button type="button" id="pause-btn" onclick="togglePause()">PAUZE</button>
-    <button type="button" id="abort-btn" onclick="resetToMenu()">STOP [X]</button>
+    <button type="button" id="abort-btn" onclick="abortRunToMenu()">STOP [X]</button>
     <div id="victory-announcement">SCORE: 0</div>
     <div id="stats" style="position:absolute; top:max(6px, env(safe-area-inset-top)); left:12px; color:var(--neon-blue); font-weight:bold; z-index:100; font-size: 13px; line-height: 1.35; pointer-events:none;">
         SCORE: <span id="score-val">0</span><br>
@@ -266,8 +275,8 @@
             <button type="button" class="key" onclick="press('9')">9</button>
             <button type="button" class="key" onclick="press('0')">0</button>
         </div>
-        <button type="button" class="key" style="background:#400; color:#f88; flex:0.85;" onclick="press('C')">X</button>
-        <button type="button" class="key" style="background:#0044cc; color:#fff; flex:1.7;" onclick="submit()">FIRE</button>
+        <button type="button" class="key key-clear" style="background:#400; color:#f88; flex:0.85;" onclick="press('C')">X</button>
+        <button type="button" class="key key-fire" style="background:#0044cc; color:#fff; flex:1.7;" onclick="submit()">FIRE</button>
     </div>
 </div>
 
@@ -339,7 +348,7 @@
         if (!canvas || !twinkleLayer) return;
         const viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
         const w = canvas.width = window.innerWidth;
-        const h = canvas.height = Math.max(100, viewH - 76);
+        const h = canvas.height = Math.max(100, viewH - 82);
         stars = [];
         const count = Math.min(180, Math.floor((w * h) / 6500));
         for (let i = 0; i < count; i++) {
@@ -447,7 +456,6 @@
         return all[catKey] || [];
     }
 
-    /* MODIF 30/12/2026 Lieven: Chronologische run opslaan met datum en tijdstip (max 20) */
     function getDateKey(d = new Date()) {
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -462,7 +470,8 @@
         return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
-    function recordChronologicalRun() {
+    /* MODIF 30/12/2026 Lieven: Chronologische run opslaan met huidige score (ook bij STOP) */
+    function recordChronologicalRun(isAborted = false) {
         const now = new Date();
         const runs = JSON.parse(localStorage.getItem(DB_KEY_RUNS) || '[]');
         runs.push({
@@ -471,14 +480,21 @@
             options: getCategoryLabel(),
             score: score,
             time: elapsedSeconds,
-            errors: errorCount
+            errors: errorCount,
+            aborted: isAborted
         });
         localStorage.setItem(DB_KEY_RUNS, JSON.stringify(runs.slice(-20)));
     }
 
+    function abortRunToMenu() {
+        if (gameActive) {
+            recordChronologicalRun(true);
+        }
+        resetToMenu();
+    }
+
     function openRecentRuns() {
         const runs = JSON.parse(localStorage.getItem(DB_KEY_RUNS) || '[]');
-        // MODIF 30/12/2026 Lieven: Meest recente run bovenaan
         const newestFirst = [...runs].reverse();
         let html = "<tr><th>#</th><th>DATUM</th><th>TIJDSTIP</th><th>TAFELS / OPTIES</th><th>DUUR</th><th>FOUTEN</th><th style='text-align:right'>SCORE</th></tr>";
         const dayTotals = {};
@@ -495,12 +511,12 @@
                 dayTotals[dk].errors += Number(r.errors || 0);
 
                 const errTxt = (r.errors === 0) ? "<span style='color:var(--alien-green)'>FLAWLESS</span>" : `<span style='color:var(--neon-pink)'>${r.errors}</span>`;
-                html += `<tr><td>${idx + 1}.</td><td>${formatDateDisplay(dk)}</td><td>${r.timestamp || '-'}</td><td>${r.options}</td><td>${formatTime(r.time || 0)}</td><td>${errTxt}</td><td style='text-align:right'>${r.score}</td></tr>`;
+                const stopBadge = r.aborted ? `<span class="stop-badge">STOP</span>` : "";
+                html += `<tr><td>${idx + 1}.</td><td>${formatDateDisplay(dk)}</td><td>${r.timestamp || '-'}</td><td>${r.options}</td><td>${formatTime(r.time || 0)}</td><td>${errTxt}</td><td style='text-align:right'>${r.score}${stopBadge}</td></tr>`;
             });
         }
         document.getElementById('runs-table').innerHTML = html;
 
-        // MODIF 30/12/2026 Lieven: Optellingen per dag (nieuwste dag eerst)
         const sortedDays = Object.keys(dayTotals).sort((a, b) => b.localeCompare(a));
         let totalsHtml = "";
         if (sortedDays.length === 0) {
@@ -920,7 +936,7 @@
 
     function endGame(win) {
         gameActive = false; clearTimeout(spawnTimeout); clearInterval(timerInterval); stopSpaceMusic();
-        recordChronologicalRun();
+        recordChronologicalRun(false);
         document.getElementById('game-over-screen').style.display = 'flex';
         const title = document.getElementById('end-title');
         if(win) {
