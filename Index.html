@@ -10,7 +10,15 @@
     <meta name="theme-color" content="#000000">
     <title>Space Tables</title>
     <style>
-        :root { --neon-blue: #00d2ff; --neon-pink: #ff0044; --alien-green: #0f0; --boss-red: #ff0000; --fn-purple: #b84dff; }
+        :root {
+            --neon-blue: #00d2ff;
+            --neon-pink: #ff0044;
+            --alien-green: #0f0;
+            --boss-red: #ff0000;
+            --fn-purple: #b84dff;
+            --pm-accent: #ffb800;
+            --pm-accent-2: #ff7b00;
+        }
         html, body { margin: 0; padding: 0; width: 100vw; height: var(--app-height, 100dvh); min-height: 100%; overflow: hidden; background-color: #000; position: fixed; inset: 0; font-family: 'Courier New', Courier, monospace; touch-action: manipulation; }
         
         /* Geoptimaliseerde Splash Image Styling */
@@ -33,6 +41,25 @@
         @media screen and (orientation: portrait) { #landscape-guard { display: flex; pointer-events: auto; } }
 
         #game-container { position: relative; width: 100vw; height: var(--app-height, 100dvh); display: none; background: radial-gradient(circle at center, #1b2735 0%, #000 100%); overflow: hidden; }
+        /* MODIF 02/01/2027 Lieven: Blauwe lucht in +- modus i.p.v. ruimte */
+        #game-container.pm-theme { background: linear-gradient(180deg, #1e88e5 0%, #4fc3f7 52%, #b3e5fc 100%); }
+
+        /* MODIF 02/01/2027 Lieven: Subtiele wolkenlaag voor blauwe lucht */
+        #sky-clouds {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none !important;
+            background:
+                radial-gradient(ellipse 260px 75px at 18% 24%, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0) 72%),
+                radial-gradient(ellipse 340px 90px at 64% 18%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 74%),
+                radial-gradient(ellipse 290px 80px at 86% 36%, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0) 72%),
+                radial-gradient(circle at 82% 14%, rgba(255,245,170,0.65) 0%, rgba(255,245,170,0) 140px);
+        }
+        #game-container.pm-theme #sky-clouds { display: block; }
+        #game-container.pm-theme #starfield-canvas,
+        #game-container.pm-theme #twinkle-layer { opacity: 0.22; filter: invert(1) brightness(0.45); }
 
         #starfield-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none !important; }
         #twinkle-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none !important; }
@@ -63,6 +90,11 @@
             opacity: 0;
             transition: opacity 0.1s ease, transform 0.12s ease, color 0.12s ease, text-shadow 0.12s ease;
         }
+        .pm-theme #space-input-display {
+            color: #092c52;
+            -webkit-text-stroke: 3px rgba(255, 255, 255, 0.85);
+            text-shadow: 0 0 24px rgba(255, 255, 255, 0.85), 0 6px 24px rgba(13, 71, 161, 0.35);
+        }
         #space-input-display.active { opacity: 0.88; transform: translate(-50%, -50%) scale(1); }
         #space-input-display.fire-hit { opacity: 1; color: var(--alien-green); -webkit-text-stroke: 3px #ffffff; text-shadow: 0 0 35px var(--alien-green), 0 0 90px var(--alien-green); transform: translate(-50%, -50%) scale(1.22); }
         #space-input-display.fire-miss { opacity: 1; color: var(--neon-pink); -webkit-text-stroke: 3px #ffffff; text-shadow: 0 0 35px var(--neon-pink), 0 0 90px var(--boss-red); transform: translate(-50%, -50%) scale(0.88); }
@@ -77,6 +109,7 @@
 
         .invader { position: absolute; width: 65px; height: 60px; display: flex; flex-direction: column; align-items: center; z-index: 5; pointer-events: none; }
         .invader-svg { width: 45px; height: 35px; fill: var(--alien-green); filter: drop-shadow(0 0 5px var(--alien-green)); }
+        .pm-theme .invader-svg { fill: var(--pm-accent); filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.35)); }
         .math-bubble { background: #fff; color: #000; padding: 2px 6px; border-radius: 4px; font-size: 16px; font-weight: 900; margin-bottom: 4px; border: 1px solid #000; }
 
         @media (min-width: 961px) {
@@ -103,8 +136,34 @@
 
         .overlay { position: fixed; inset: 0; width: 100vw; height: var(--app-height, 100dvh); background: rgba(0,0,0,0.96); display: flex; align-items: stretch; justify-content: center; z-index: 20000; overflow-y: auto; pointer-events: auto; padding: clamp(8px, 1.8vh, 20px) clamp(10px, 2.2vw, 28px); box-sizing: border-box; }
         .card { background: #050510; padding: clamp(12px, 2.2vh, 28px) clamp(16px, 3vw, 42px); border: clamp(2px, 0.35vw, 5px) solid var(--neon-blue); text-align: center; border-radius: clamp(10px, 1.6vw, 22px); width: 100%; max-width: none; height: 100%; max-height: 100%; overflow-y: auto; pointer-events: auto; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: clamp(6px, 1.1vh, 16px); }
+        .card.pm-theme { background: #120902; border-color: var(--pm-accent); box-shadow: inset 0 0 36px rgba(255,123,0,0.14); }
         .card-title { color: var(--neon-blue); margin: 0; font-size: clamp(24px, 4.4vh, 52px); letter-spacing: 0.06em; }
+        .pm-theme .card-title { color: var(--pm-accent); }
         .card-sub { font-size: clamp(12px, 1.9vh, 22px); color: var(--alien-green); }
+        .pm-theme .card-sub { color: #ffd27d; }
+
+        .mode-banner-btn {
+            width: 100%;
+            padding: clamp(10px, 1.8vh, 22px) 14px;
+            border-radius: clamp(10px, 1.2vw, 15px);
+            border: clamp(2px, 0.3vw, 4px) solid var(--pm-accent);
+            background: rgba(255, 184, 0, 0.14);
+            color: var(--pm-accent);
+            font-family: inherit;
+            font-weight: 900;
+            font-size: clamp(16px, 2.8vh, 34px);
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            pointer-events: auto;
+            touch-action: manipulation;
+            transition: background 0.14s, color 0.14s, border-color 0.14s;
+        }
+        .mode-banner-btn.pm-active {
+            background: var(--pm-accent-2);
+            border-color: #ffe29e;
+            color: #0b0400;
+            box-shadow: 0 0 22px rgba(255,123,0,0.55);
+        }
 
         .table-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(6px, 1vw, 16px); margin: 0; flex: 0 1 auto; }
         .table-btn { padding: clamp(10px, 2vh, 24px) 6px; border: clamp(2px, 0.25vw, 3px) solid var(--neon-blue); background: transparent; color: white; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(17px, 3.1vh, 36px); font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
@@ -114,32 +173,40 @@
 
         .pm-panel { display: none; flex-direction: column; gap: clamp(8px, 1.2vh, 16px); }
         .pm-panel.active { display: flex; }
-        .pm-ops-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(8px, 1.2vw, 18px); }
+        .pm-ops-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1.2vw, 18px); }
         .pm-ranges-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 1.2vw, 18px); }
-        .pm-btn { padding: clamp(10px, 2vh, 24px) 8px; border: clamp(2px, 0.25vw, 3px) solid var(--alien-green); background: rgba(0,255,0,0.08); color: #d8ffd8; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(15px, 2.7vh, 32px); font-weight: bold; font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
-        .pm-btn.active { background: var(--alien-green); color: #000; box-shadow: 0 0 16px rgba(0,255,0,0.45); }
+        .pm-btn { padding: clamp(10px, 2vh, 24px) 8px; border: clamp(2px, 0.25vw, 3px) solid var(--pm-accent); background: rgba(255,184,0,0.09); color: #ffe7b8; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(15px, 2.7vh, 32px); font-weight: bold; font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
+        .pm-btn.active { background: var(--pm-accent); color: #120600; box-shadow: 0 0 16px rgba(255,184,0,0.45); }
 
-        .menu-fn-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(6px, 1vw, 16px); }
-        .menu-fn-grid.pm-active { grid-template-columns: repeat(4, 1fr); }
+        .menu-fn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(6px, 1vw, 16px); }
+        .menu-fn-grid.pm-active { grid-template-columns: repeat(3, 1fr); }
         .fn-btn { padding: clamp(9px, 1.6vh, 20px) 8px; border: clamp(2px, 0.25vw, 3px) solid var(--fn-purple); background: rgba(184,77,255,0.1); color: #ebd6ff; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(12px, 2vh, 24px); font-weight: bold; font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
         .fn-btn.active { background: var(--fn-purple); color: #080012; box-shadow: 0 0 16px rgba(184,77,255,0.55); }
 
         .speed-slider-box { background: rgba(0,210,255,0.07); border: clamp(1.5px, 0.25vw, 3px) solid var(--neon-blue); border-radius: clamp(8px, 1vw, 14px); padding: clamp(8px, 1.3vh, 16px) clamp(12px, 2vw, 24px); display: flex; flex-direction: column; gap: 6px; }
+        .pm-theme .speed-slider-box { background: rgba(255,184,0,0.08); border-color: var(--pm-accent); }
         .speed-slider-header { display: flex; justify-content: space-between; align-items: center; font-size: clamp(13px, 2.2vh, 26px); color: var(--neon-blue); font-weight: bold; }
+        .pm-theme .speed-slider-header { color: var(--pm-accent); }
         .speed-slider-ticks { display: flex; justify-content: space-between; font-size: clamp(10px, 1.6vh, 18px); color: #9ecfff; }
+        .pm-theme .speed-slider-ticks { color: #ffd27d; }
         input[type="range"].speed-slider { width: 100%; height: clamp(12px, 2vh, 22px); accent-color: var(--neon-blue); cursor: pointer; margin: 0; }
+        .pm-theme input[type="range"].speed-slider { accent-color: var(--pm-accent); }
 
         .menu-actions-wrap { display:flex; flex-direction:column; gap:clamp(8px, 1.3vh, 16px); }
         .start-mission-btn { background:var(--alien-green); color:#000; border:none; width:100%; border-radius:clamp(10px, 1.3vw, 16px); padding:clamp(14px, 2.8vh, 34px) 14px; font-weight:900; font-size:clamp(20px, 3.8vh, 44px); letter-spacing:0.05em; cursor:pointer; box-shadow:0 0 22px rgba(0,255,0,0.35); }
+        .pm-theme .start-mission-btn { background: var(--pm-accent); box-shadow: 0 0 22px rgba(255,184,0,0.45); }
         .menu-sub-row { display:grid; grid-template-columns:repeat(2, 1fr); gap:clamp(8px, 1.3vw, 18px); }
         .menu-sub-row button { border-radius:clamp(8px, 1.2vw, 14px); padding:clamp(11px, 2vh, 24px) 8px; font-weight:bold; font-size:clamp(13px, 2.2vh, 26px); cursor:pointer; }
 
         .highscore-table { width: 100%; font-size: clamp(12px, 2.1vh, 24px); color: var(--neon-blue); margin: 0; border-collapse: collapse; text-align: left; }
+        .pm-theme .highscore-table { color: #ffe7b8; }
         .highscore-table td, .highscore-table th { padding: clamp(3px, 0.7vh, 10px) clamp(4px, 0.8vw, 12px); border-bottom: 1px solid rgba(0,210,255,0.18); }
+        .pm-theme .highscore-table td, .pm-theme .highscore-table th { border-bottom-color: rgba(255,184,0,0.22); }
         .highscore-table th { color: #fff; font-size: clamp(11px, 1.8vh, 20px); }
 
         .hof-max-banner { background: rgba(0,255,0,0.1); border: 2px solid var(--alien-green); color: var(--alien-green); padding: clamp(7px, 1.4vh, 16px) 14px; border-radius: clamp(8px, 1vw, 14px); font-size: clamp(14px, 2.4vh, 28px); font-weight: bold; }
         .legend-bar { font-size: clamp(11px, 1.8vh, 21px); color: #9ecfff; background: rgba(0,210,255,0.08); border: 1px solid rgba(0,210,255,0.3); border-radius: 8px; padding: clamp(5px, 1vh, 12px) 10px; }
+        .pm-theme .legend-bar { color: #ffd27d; background: rgba(255,184,0,0.09); border-color: rgba(255,184,0,0.35); }
 
         .error-series-bar { display:flex; align-items:flex-end; gap:4px; height:clamp(70px, 14vh, 140px); padding:10px; border-radius:10px; background:rgba(255,0,68,0.08); border:1px solid rgba(255,0,68,0.4); }
         .error-series-col { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:3px; }
@@ -151,6 +218,7 @@
             .card { border-radius: 0; border-left: none; border-right: none; }
             .table-grid { grid-template-columns: repeat(4, 1fr); }
             .menu-fn-grid, .menu-fn-grid.pm-active { grid-template-columns: repeat(2, 1fr); }
+            .pm-ops-row { grid-template-columns: repeat(3, 1fr); }
             .pm-ranges-row { grid-template-columns: repeat(2, 1fr); }
             #ui-bottom { height: calc(82px + env(safe-area-inset-bottom)); gap: 4px; }
             .display-val { display: none; }
@@ -179,7 +247,9 @@
 <img src="Splash.jpeg" id="splash-screen" alt="Space Tables Splash" onclick="this.style.display='none'; initAudio(); syncViewportHeight(); requestMobileFullscreen();">
 
 <div id="menu-screen" class="overlay">
-    <div class="card">
+    <div id="menu-card" class="card">
+        <button type="button" id="btn-pm-mode" class="mode-banner-btn" onclick="togglePmMode(this)">+- MODUS</button>
+
         <div>
             <h2 class="card-title">SPACE TABLES</h2>
             <div id="start-hs-label" class="card-sub">ALGEMENE TOP 3</div>
@@ -197,13 +267,14 @@
             <button type="button" class="table-btn" onclick="toggleTable(8, this)">8</button>
             <button type="button" class="table-btn" onclick="toggleTable(9, this)">9</button>
             <button type="button" class="table-btn" onclick="toggleTable(10, this)">10</button>
-            <button type="button" id="btn-error-mode" class="table-btn error-mode-btn" onclick="toggleErrorMode(this)">ERROR</button>
+            <button type="button" class="table-btn error-mode-btn" onclick="toggleErrorMode(this)">ERROR</button>
         </div>
 
         <div id="pm-panel" class="pm-panel">
             <div class="pm-ops-row">
                 <button type="button" id="pm-op-plus" class="pm-btn active" onclick="togglePmOp('plus', this)">PLUS (+)</button>
                 <button type="button" id="pm-op-minus" class="pm-btn" onclick="togglePmOp('minus', this)">MIN (-)</button>
+                <button type="button" class="pm-btn error-mode-btn" style="border-color:var(--neon-pink);color:#ff99b8;background:rgba(255,0,68,0.12);" onclick="toggleErrorMode(this)">ERROR</button>
             </div>
             <div class="pm-ranges-row">
                 <button type="button" id="pm-max-10" class="pm-btn active" onclick="setPmMax(10, this)">T/M 10</button>
@@ -214,7 +285,6 @@
         </div>
 
         <div id="menu-fn-grid" class="menu-fn-grid">
-            <button type="button" id="btn-pm-mode" class="fn-btn" style="border-color:var(--alien-green);color:#caffca;" onclick="togglePmMode(this)">+- MODUS</button>
             <button type="button" id="btn-division" class="fn-btn" onclick="toggleFlag('division', this)">DEELTAFELS</button>
             <button type="button" id="btn-complete" class="fn-btn" onclick="toggleFlag('complete', this)">COMPLETE MODE</button>
             <button type="button" id="btn-nosound" class="fn-btn" onclick="toggleFlag('nosound', this)">NO SOUND</button>
@@ -249,7 +319,7 @@
 </div>
 
 <div id="hof-screen" class="overlay" style="display:none; z-index: 20003;">
-    <div class="card">
+    <div id="hof-card" class="card">
         <div>
             <h2 class="card-title">HALL OF FAME</h2>
             <div id="hof-subtitle" class="card-sub"></div>
@@ -295,7 +365,7 @@
 </div>
 
 <div id="game-over-screen" class="overlay" style="display:none; z-index: 20005;">
-    <div class="card">
+    <div id="gameover-card" class="card">
         <div>
             <h2 id="end-title" class="card-title" style="color: var(--neon-pink);">MISSIE EINDE</h2>
             <p style="color: #fff; font-size: clamp(20px, 3.8vh, 42px); margin: 6px 0;">EIND SCORE: <span id="final-score">0</span></p>
@@ -319,6 +389,7 @@
 
 <div id="game-container">
     <canvas id="starfield-canvas"></canvas>
+    <div id="sky-clouds"></div>
     <div id="twinkle-layer"></div>
     <div id="space-input-display"></div>
     <div id="boss-progress-container"><div id="boss-progress-fill"></div></div>
@@ -361,7 +432,6 @@
 
     let selectedTables = [], monsters = [], score = 0, currentInput = "", gameActive = false, spawnTimeout;
     let penaltyActive = false, bossActive = false, bossHP = 15, baseSpeed = 1.4, useDivision = false, noSound = false, isCompleteMode = false;
-    // MODIF 02/01/2027 Lieven: Exacte foutenpool uit laatste 20 sessies + voortgangsteller
     let errorModeActive = false, errorTaskPool = [], errorTotalCount = 0;
     let pmModeActive = false, pmUsePlus = true, pmUseMinus = false, pmMax = 10;
     let flags = { division: false, complete: false, nosound: false, pause: false };
@@ -393,14 +463,34 @@
         updateStartHighscores();
     }
 
+    function applyModeTheme() {
+        const menuCard = document.getElementById('menu-card');
+        const hofCard = document.getElementById('hof-card');
+        const goCard = document.getElementById('gameover-card');
+        const gameCont = document.getElementById('game-container');
+        const modeBtn = document.getElementById('btn-pm-mode');
+        [menuCard, hofCard, goCard, gameCont].forEach(el => {
+            if (el) el.classList.toggle('pm-theme', pmModeActive);
+        });
+        if (modeBtn) {
+            modeBtn.classList.toggle('pm-active', pmModeActive);
+            modeBtn.innerText = pmModeActive ? "MAAL / DEEL MODUS" : "+- MODUS";
+        }
+    }
+
+    function syncErrorModeButtons() {
+        document.querySelectorAll('.error-mode-btn').forEach(b => b.classList.toggle('active', errorModeActive));
+    }
+
     function togglePmMode(btn) {
         pmModeActive = !pmModeActive;
-        btn.classList.toggle('active', pmModeActive);
         document.getElementById('tables-panel').style.display = pmModeActive ? 'none' : 'grid';
         document.getElementById('pm-panel').classList.toggle('active', pmModeActive);
         const divBtn = document.getElementById('btn-division');
         divBtn.style.display = pmModeActive ? 'none' : '';
         document.getElementById('menu-fn-grid').classList.toggle('pm-active', pmModeActive);
+        applyModeTheme();
+        syncErrorModeButtons();
         updateStartHighscores();
     }
 
@@ -426,7 +516,7 @@
 
     function toggleErrorMode(btn) {
         errorModeActive = !errorModeActive;
-        btn.classList.toggle('active', errorModeActive);
+        syncErrorModeButtons();
         updateStartHighscores();
     }
 
@@ -545,7 +635,7 @@
 
     function getCategoryKey() {
         if (pmModeActive) {
-            return `PM|OP:${getPmOpCode()}|MAX:${pmMax}|C:${flags.complete ? 1 : 0}|S:${getSpeedValue()}`;
+            return `PM|OP:${getPmOpCode()}|MAX:${pmMax}|E:${errorModeActive ? 1 : 0}|C:${flags.complete ? 1 : 0}|S:${getSpeedValue()}`;
         }
         if (errorModeActive) {
             const tStr = selectedTables.length ? [...selectedTables].sort((a, b) => a - b).join(',') : 'ALL';
@@ -563,7 +653,8 @@
         if (pmModeActive) {
             const opCode = getPmOpCode();
             const opTxt = opCode === 'both' ? 'PLUS + MIN' : (opCode === 'minus' ? 'MIN (-)' : 'PLUS (+)');
-            return `+- MODUS • ${opTxt} T/M ${pmMax} | ${flags.complete ? "COMPLETE" : "BOSS"} | ${getSpeedName()}`;
+            const errTxt = errorModeActive ? ' • ERROR' : '';
+            return `+- MODUS${errTxt} • ${opTxt} T/M ${pmMax} | ${flags.complete ? "COMPLETE" : "BOSS"} | ${getSpeedName()}`;
         }
         if (errorModeActive) {
             const tStr = selectedTables.length ? `TAFELS [${[...selectedTables].sort((a, b) => a - b).join(',')}]` : "ALLE FOUTE SOMMEN";
@@ -801,7 +892,8 @@
             text: String(taskObj.text),
             answer: Number(taskObj.answer),
             table: Number(taskObj.table || 1),
-            isDiv: !!taskObj.isDiv
+            isDiv: !!taskObj.isDiv,
+            isPm: !!taskObj.isPm
         });
     }
 
@@ -822,7 +914,8 @@
                         text: m.taskText || (bossActive ? document.getElementById('boss-math')?.innerText : m.element.querySelector('.math-bubble')?.innerText),
                         answer: m.answer,
                         table: bossActive ? m.currentTable : m.table,
-                        isDiv: bossActive ? m.currentIsDiv : m.isDiv
+                        isDiv: bossActive ? m.currentIsDiv : m.isDiv,
+                        isPm: !!m.isPm
                     });
                 });
                 errorCount += visibleTargets.length;
@@ -837,7 +930,7 @@
             ann.style.display = 'block';
         } else {
             btn.innerText = "PAUZE";
-            btn.style.background = "var(--neon-blue)";
+            btn.style.background = pmModeActive ? "var(--pm-accent)" : "var(--neon-blue)";
             ann.style.display = 'none';
             startSpaceMusic();
             if (!bossActive) spawn();
@@ -991,14 +1084,13 @@
         if (op === '+') {
             const a = Math.floor(Math.random() * (pmMax + 1));
             const b = Math.floor(Math.random() * (pmMax - a + 1));
-            return { text: `${a}+${b}`, answer: a + b, table: 1, isDiv: false };
+            return { text: `${a}+${b}`, answer: a + b, table: 1, isDiv: false, isPm: true };
         }
         const a = Math.floor(Math.random() * (pmMax + 1));
         const b = Math.floor(Math.random() * (a + 1));
-        return { text: `${a}-${b}`, answer: a - b, table: 1, isDiv: true };
+        return { text: `${a}-${b}`, answer: a - b, table: 1, isDiv: true, isPm: true };
     }
 
-    /* MODIF 02/01/2027 Lieven: Enkel exacte fouten uit de laatste 20 sessies (geen fallback, geen hervulling) */
     function buildErrorTaskPool() {
         const runs = JSON.parse(localStorage.getItem(DB_KEY_RUNS) || '[]').slice(-20);
         const collected = [];
@@ -1006,13 +1098,18 @@
             if (Array.isArray(r.missedTasks)) {
                 r.missedTasks.forEach(item => {
                     if (!item || !item.text || item.answer === undefined) return;
-                    const tNum = Number(item.table || 1);
-                    if (selectedTables.length > 0 && !selectedTables.includes(tNum)) return;
+                    const isPmItem = !!item.isPm;
+                    if (pmModeActive !== isPmItem) return;
+                    if (!pmModeActive && selectedTables.length > 0) {
+                        const tNum = Number(item.table || 1);
+                        if (!selectedTables.includes(tNum)) return;
+                    }
                     collected.push({
                         text: String(item.text),
                         answer: Number(item.answer),
-                        table: tNum,
-                        isDiv: !!item.isDiv
+                        table: Number(item.table || 1),
+                        isDiv: !!item.isDiv,
+                        isPm: isPmItem
                     });
                 });
             }
@@ -1032,7 +1129,7 @@
         }
         if(taskPool.length === 0) initializeTaskPool();
         const taskObj = taskPool.pop();
-        return taskObj.isDiv ? { text: `${taskObj.t * taskObj.n}:${taskObj.t}`, answer: taskObj.n, table: taskObj.t, isDiv: true } : { text: `${taskObj.t}x${taskObj.n}`, answer: taskObj.t * taskObj.n, table: taskObj.t, isDiv: false };
+        return taskObj.isDiv ? { text: `${taskObj.t * taskObj.n}:${taskObj.t}`, answer: taskObj.n, table: taskObj.t, isDiv: true, isPm: false } : { text: `${taskObj.t}x${taskObj.n}`, answer: taskObj.t * taskObj.n, table: taskObj.t, isDiv: false, isPm: false };
     }
 
     function getBossThreshold() { return getBossThresholdForSpeed(baseSpeed); }
@@ -1058,7 +1155,6 @@
 
     function press(k) { initAudio(); if(k === 'C') currentInput = ""; else if(currentInput.length < 3) currentInput += k; updateInputDisplays(); }
 
-    /* MODIF 02/01/2027 Lieven: Balk bovenaan toont exacte vooruitgang in ERROR-sessie */
     function updateBossSlider() {
         const fill = document.getElementById('boss-progress-fill');
         if (errorModeActive) {
@@ -1079,12 +1175,12 @@
             const remaining = taskPool.length + monsters.length;
             const pct = Math.min(100, Math.max(0, ((total - remaining) / Math.max(1, total)) * 100));
             fill.style.width = pct + "%";
-            fill.style.background = "var(--alien-green)";
+            fill.style.background = pmModeActive ? "var(--pm-accent)" : "var(--alien-green)";
         } else {
             const threshold = getBossThreshold();
             const pct = Math.min(100, (score / threshold) * 100);
             fill.style.width = pct + "%";
-            fill.style.background = pct >= 100 ? "var(--boss-red)" : "var(--neon-blue)";
+            fill.style.background = pct >= 100 ? "var(--boss-red)" : (pmModeActive ? "var(--pm-accent)" : "var(--neon-blue)");
         }
     }
 
@@ -1105,12 +1201,12 @@
         const pBtn = document.getElementById('pause-btn');
         pBtn.style.display = showPauseBtn ? 'block' : 'none';
         pBtn.innerText = "PAUZE";
-        pBtn.style.background = "var(--neon-blue)";
+        pBtn.style.background = pmModeActive ? "var(--pm-accent)" : "var(--neon-blue)";
 
         if (errorModeActive) {
             buildErrorTaskPool();
             if (errorTotalCount === 0) {
-                alert("Geen fouten gevonden in de laatste 20 sessies voor deze selectie.");
+                alert("Geen fouten gevonden in de laatste 20 sessies voor deze modus.");
                 return;
             }
         } else if (pmModeActive) {
@@ -1122,6 +1218,7 @@
         }
 
         score = 0; monsters = []; bossActive = false; bossHP = 15; bossMusicCount = 0;
+        applyModeTheme();
         document.getElementById('menu-screen').style.display = 'none'; 
         document.getElementById('hof-screen').style.display = 'none';
         document.getElementById('runs-screen').style.display = 'none';
@@ -1155,7 +1252,7 @@
         if (!task) return;
         const isRainbowChance = !pmModeActive && !errorModeActive && !isCompleteMode && Math.random() < 0.12;
         const viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-        const m = { x: -105, y: Math.random() * Math.max(80, viewH - 235) + 50, answer: task.answer, table: task.table, isDiv: task.isDiv, taskText: task.text, isRainbow: isRainbowChance, stage: 1, element: document.createElement('div') };
+        const m = { x: -105, y: Math.random() * Math.max(80, viewH - 235) + 50, answer: task.answer, table: task.table, isDiv: task.isDiv, isPm: !!task.isPm, taskText: task.text, isRainbow: isRainbowChance, stage: 1, element: document.createElement('div') };
         m.element.className = 'invader' + (m.isRainbow ? ' rainbow' : '');
         m.element.innerHTML = `<div class="math-bubble">${task.text}</div>${alienShapes[Math.floor(Math.random()*3)]}`;
         m.element.style.top = m.y + 'px';
@@ -1179,7 +1276,7 @@
         monsters.push(b); generateBossSum();
     }
 
-    function generateBossSum() { const task = generateMathTask(); if (!task) return; monsters[0].answer = task.answer; monsters[0].currentTable = task.table; monsters[0].currentIsDiv = task.isDiv; monsters[0].taskText = task.text; document.getElementById('boss-math').innerText = task.text; }
+    function generateBossSum() { const task = generateMathTask(); if (!task) return; monsters[0].answer = task.answer; monsters[0].currentTable = task.table; monsters[0].currentIsDiv = task.isDiv; monsters[0].isPm = !!task.isPm; monsters[0].taskText = task.text; document.getElementById('boss-math').innerText = task.text; }
 
     function submit() {
         if(!gameActive || isPaused || currentInput === "") return;
@@ -1196,7 +1293,7 @@
                 document.getElementById('score-val').innerText = score;
                 if(bossHP <= 0) bossVictorySequence(m); else generateBossSum();
             } else if(m.isRainbow && m.stage === 1) {
-                m.stage = 2; const next = generateMathTask(); if (!next) return; m.answer = next.answer; m.table = next.table; m.isDiv = next.isDiv; m.taskText = next.text;
+                m.stage = 2; const next = generateMathTask(); if (!next) return; m.answer = next.answer; m.table = next.table; m.isDiv = next.isDiv; m.isPm = !!next.isPm; m.taskText = next.text;
                 m.element.querySelector('.math-bubble').innerText = next.text;
                 createExplosion(m.x + 30, m.y + 30, '#fff', 15);
             } else {
@@ -1236,7 +1333,8 @@
                     text: front.taskText || (bossActive ? document.getElementById('boss-math')?.innerText : front.element.querySelector('.math-bubble')?.innerText),
                     answer: front.answer,
                     table: bossActive ? front.currentTable : front.table,
-                    isDiv: bossActive ? front.currentIsDiv : front.isDiv
+                    isDiv: bossActive ? front.currentIsDiv : front.isDiv,
+                    isPm: !!front.isPm
                 });
             } else {
                 penaltyPts = calculateTaskPoints(selectedTables[0] || 1, useDivision);
@@ -1245,7 +1343,7 @@
             document.getElementById('score-val').innerText = score;
             updateBossSlider();
             document.getElementById('game-container').style.background = '#400';
-            penaltyActive = true; setTimeout(() => { document.getElementById('game-container').style.background = '#000'; penaltyActive = false; }, 500);
+            penaltyActive = true; setTimeout(() => { document.getElementById('game-container').style.background = ''; penaltyActive = false; }, 500);
             currentInput = "";
             updateInputDisplays("fire-miss");
         }
@@ -1274,7 +1372,8 @@
                     text: m.taskText || m.element.querySelector('.math-bubble')?.innerText,
                     answer: m.answer,
                     table: m.table,
-                    isDiv: m.isDiv
+                    isDiv: m.isDiv,
+                    isPm: !!m.isPm
                 });
                 endGame(false);
             }
@@ -1350,6 +1449,7 @@
         document.getElementById('hof-screen').style.display = 'none';
     }
 
+    applyModeTheme();
     updateStartHighscores();
 
     function saveHighscore() {
@@ -1391,6 +1491,7 @@
         document.getElementById('error-screen').style.display = 'none';
         document.getElementById('game-container').style.display = 'none';
         document.getElementById('menu-screen').style.display = 'flex';
+        applyModeTheme();
         updateStartHighscores();
     }
 </script>
