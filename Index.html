@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#000000">
     <title>Space Tables</title>
     <style>
-        :root { --neon-blue: #00d2ff; --neon-pink: #ff0044; --alien-green: #0f0; --boss-red: #ff0000; }
+        :root { --neon-blue: #00d2ff; --neon-pink: #ff0044; --alien-green: #0f0; --boss-red: #ff0000; --fn-purple: #b84dff; }
         html, body { margin: 0; padding: 0; width: 100vw; height: var(--app-height, 100dvh); min-height: 100%; overflow: hidden; background-color: #000; position: fixed; inset: 0; font-family: 'Courier New', Courier, monospace; touch-action: manipulation; }
         
         /* Geoptimaliseerde Splash Image Styling */
@@ -79,7 +79,6 @@
         .invader-svg { width: 45px; height: 35px; fill: var(--alien-green); filter: drop-shadow(0 0 5px var(--alien-green)); }
         .math-bubble { background: #fff; color: #000; padding: 2px 6px; border-radius: 4px; font-size: 16px; font-weight: 900; margin-bottom: 4px; border: 1px solid #000; }
 
-        /* MODIF 30/12/2026 Lieven: Grotere ruimteschepen op niet-mobiele schermen */
         @media (min-width: 961px) {
             .invader { width: 105px; height: 96px; }
             .invader-svg { width: 78px; height: 60px; }
@@ -102,7 +101,6 @@
         .key { flex: 1; margin: 2px; height: 60px; background: #222; border: 1.5px solid var(--neon-blue); color: var(--neon-blue); font-size: 25px; font-weight: bold; display: flex; align-items: center; justify-content: center; border-radius: 9px; cursor: pointer; user-select: none; pointer-events: auto; touch-action: manipulation; }
         .key:active { background: var(--neon-blue); color: #000; }
 
-        /* MODIF 30/12/2026 Lieven: Adaptieve, schermvullende kaarten met schaalbare tekst, knoppen en vinkjes */
         .overlay { position: fixed; inset: 0; width: 100vw; height: var(--app-height, 100dvh); background: rgba(0,0,0,0.96); display: flex; align-items: stretch; justify-content: center; z-index: 20000; overflow-y: auto; pointer-events: auto; padding: clamp(8px, 1.8vh, 20px) clamp(10px, 2.2vw, 28px); box-sizing: border-box; }
         .card { background: #050510; padding: clamp(12px, 2.2vh, 28px) clamp(16px, 3vw, 42px); border: clamp(2px, 0.35vw, 5px) solid var(--neon-blue); text-align: center; border-radius: clamp(10px, 1.6vw, 22px); width: 100%; max-width: none; height: 100%; max-height: 100%; overflow-y: auto; pointer-events: auto; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: clamp(6px, 1.1vh, 16px); }
         .card-title { color: var(--neon-blue); margin: 0; font-size: clamp(24px, 4.4vh, 52px); letter-spacing: 0.06em; }
@@ -112,14 +110,18 @@
         .table-btn { padding: clamp(10px, 2.1vh, 26px) 6px; border: clamp(2px, 0.25vw, 3px) solid var(--neon-blue); background: transparent; color: white; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(18px, 3.3vh, 38px); font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
         .table-btn.active { background: var(--neon-blue); color: #000; font-weight: bold; }
 
-        .menu-options-grid { margin: 0; color: #fff; font-size: clamp(14px, 2.4vh, 28px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.5vh, 18px) clamp(14px, 3vw, 48px); text-align: left; align-items: center; }
-        .menu-options-grid label { display: flex; align-items: center; gap: clamp(8px, 1.2vw, 16px); cursor: pointer; user-select: none; }
-        .menu-options-grid input[type="checkbox"] { width: clamp(20px, 3.1vh, 36px); height: clamp(20px, 3.1vh, 36px); accent-color: var(--neon-blue); cursor: pointer; flex: 0 0 auto; }
+        /* MODIF 02/01/2027 Lieven: Functieknoppen in aparte kleur (paars) i.p.v. vinkjes */
+        .menu-fn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(6px, 1vw, 16px); }
+        .fn-btn { padding: clamp(9px, 1.6vh, 20px) 8px; border: clamp(2px, 0.25vw, 3px) solid var(--fn-purple); background: rgba(184,77,255,0.1); color: #ebd6ff; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(12px, 2vh, 24px); font-weight: bold; font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
+        .fn-btn.active { background: var(--fn-purple); color: #080012; box-shadow: 0 0 16px rgba(184,77,255,0.55); }
 
         .menu-speed-select { background:#000; color:var(--neon-blue); border:clamp(1.5px, 0.25vw, 3px) solid var(--neon-blue); padding:clamp(8px, 1.6vh, 18px) clamp(10px, 1.6vw, 18px); font-size:clamp(15px, 2.5vh, 30px); border-radius:clamp(8px, 1vw, 14px); font-family:inherit; width: 100%; cursor: pointer; }
 
-        .menu-action-row { display:flex; gap:clamp(8px, 1.4vw, 20px); }
-        .menu-action-row button { border-radius:clamp(8px, 1.2vw, 14px); padding:clamp(12px, 2.2vh, 26px) 10px; font-weight:bold; font-size:clamp(14px, 2.5vh, 30px); cursor:pointer; }
+        /* MODIF 02/01/2027 Lieven: START MISSIE groot bovenaan, secundaire knoppen eronder */
+        .menu-actions-wrap { display:flex; flex-direction:column; gap:clamp(8px, 1.3vh, 16px); }
+        .start-mission-btn { background:var(--alien-green); color:#000; border:none; width:100%; border-radius:clamp(10px, 1.3vw, 16px); padding:clamp(14px, 2.8vh, 34px) 14px; font-weight:900; font-size:clamp(20px, 3.8vh, 44px); letter-spacing:0.05em; cursor:pointer; box-shadow:0 0 22px rgba(0,255,0,0.35); }
+        .menu-sub-row { display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(8px, 1.3vw, 18px); }
+        .menu-sub-row button { border-radius:clamp(8px, 1.2vw, 14px); padding:clamp(11px, 2vh, 24px) 8px; font-weight:bold; font-size:clamp(13px, 2.2vh, 26px); cursor:pointer; }
 
         .highscore-table { width: 100%; font-size: clamp(12px, 2.1vh, 24px); color: var(--neon-blue); margin: 0; border-collapse: collapse; text-align: left; }
         .highscore-table td, .highscore-table th { padding: clamp(3px, 0.7vh, 10px) clamp(4px, 0.8vw, 12px); border-bottom: 1px solid rgba(0,210,255,0.18); }
@@ -128,9 +130,16 @@
         .hof-max-banner { background: rgba(0,255,0,0.1); border: 2px solid var(--alien-green); color: var(--alien-green); padding: clamp(7px, 1.4vh, 16px) 14px; border-radius: clamp(8px, 1vw, 14px); font-size: clamp(14px, 2.4vh, 28px); font-weight: bold; }
         .legend-bar { font-size: clamp(11px, 1.8vh, 21px); color: #9ecfff; background: rgba(0,210,255,0.08); border: 1px solid rgba(0,210,255,0.3); border-radius: 8px; padding: clamp(5px, 1vh, 12px) 10px; }
 
+        /* MODIF 02/01/2027 Lieven: Foutenreeks balk voor ERROR-overzicht */
+        .error-series-bar { display:flex; align-items:flex-end; gap:4px; height:clamp(70px, 14vh, 140px); padding:10px; border-radius:10px; background:rgba(255,0,68,0.08); border:1px solid rgba(255,0,68,0.4); }
+        .error-series-col { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:3px; }
+        .error-series-柱 { width:100%; border-radius:4px 4px 0 0; min-height:6px; }
+        .error-series-lbl { font-size:9px; color:#ddd; white-space:nowrap; }
+
         @media (max-width: 960px) and (orientation: landscape) {
             .overlay { padding: 0; }
             .card { border-radius: 0; border-left: none; border-right: none; }
+            .menu-fn-grid { grid-template-columns: repeat(2, 1fr); }
             #ui-bottom { height: calc(82px + env(safe-area-inset-bottom)); gap: 4px; }
             .display-val { display: none; }
             .key { height: 68px; font-size: 29px; margin: 2px; border-radius: 10px; }
@@ -176,11 +185,12 @@
             <button type="button" class="table-btn" onclick="toggleTable(9, this)">9</button>
             <button type="button" class="table-btn" onclick="toggleTable(10, this)">10</button>
         </div>
-        <div class="menu-options-grid">
-            <label><input type="checkbox" id="check-division" onchange="updateStartHighscores()"> DEELTAFELS</label>
-            <label style="color:var(--alien-green)"><input type="checkbox" id="check-complete" onchange="updateStartHighscores()"> COMPLETE MODE</label>
-            <label onchange="syncSpaceMusicState()"><input type="checkbox" id="check-nosound"> NO SOUND</label>
-            <label style="color:var(--neon-blue)"><input type="checkbox" id="check-pause"> PAUZE-KNOP</label>
+        <!-- MODIF 02/01/2027 Lieven: Functieknoppen in aparte paarse kleur -->
+        <div class="menu-fn-grid">
+            <button type="button" id="btn-division" class="fn-btn" onclick="toggleFlag('division', this)">DEELTAFELS</button>
+            <button type="button" id="btn-complete" class="fn-btn" onclick="toggleFlag('complete', this)">COMPLETE MODE</button>
+            <button type="button" id="btn-nosound" class="fn-btn" onclick="toggleFlag('nosound', this)">NO SOUND</button>
+            <button type="button" id="btn-pause" class="fn-btn" onclick="toggleFlag('pause', this)">PAUZE-KNOP</button>
         </div>
         <div>
              <select id="speed-select" class="menu-speed-select" onchange="updateStartHighscores()">
@@ -190,10 +200,14 @@
                 <option value="2.2">ELITE</option>
             </select>
         </div>
-        <div class="menu-action-row">
-            <button type="button" onclick="openHallOfFame()" style="background:var(--neon-blue); color:#000; border:none; width:28%;">HALL OF FAME</button>
-            <button type="button" onclick="openRecentRuns()" style="background:#223366; color:#fff; border:2px solid var(--neon-blue); width:28%;">LAST 20</button>
-            <button type="button" onclick="startGame()" style="background:var(--alien-green); color:#000; border:none; width:44%;">START MISSIE</button>
+        <!-- MODIF 02/01/2027 Lieven: START MISSIE groot bovenaan, overige knoppen eronder -->
+        <div class="menu-actions-wrap">
+            <button type="button" class="start-mission-btn" onclick="startGame()">START MISSIE</button>
+            <div class="menu-sub-row">
+                <button type="button" onclick="openHallOfFame()" style="background:var(--neon-blue); color:#000; border:none;">HALL OF FAME</button>
+                <button type="button" onclick="openRecentRuns()" style="background:#223366; color:#fff; border:2px solid var(--neon-blue);">LAST 20</button>
+                <button type="button" onclick="openErrorSeries()" style="background:#4a0d22; color:#ff99b8; border:2px solid var(--neon-pink);">ERROR</button>
+            </div>
         </div>
         <div class="legend-bar">
             <strong>LEGENDA:</strong> [0-9] cijfers &nbsp;|&nbsp; <strong>[SPATIE] = VUUR</strong> &nbsp;|&nbsp; [Backspace / C / Esc] wissen
@@ -226,6 +240,22 @@
         </div>
         <div id="runs-totals" class="runs-day-totals"></div>
         <button type="button" class="overlay-back-btn" onclick="closeRecentRuns()">TERUG NAAR MENU</button>
+    </div>
+</div>
+
+<!-- MODIF 02/01/2027 Lieven: ERROR-overzicht (serie van laatste 20 sessies) -->
+<div id="error-screen" class="overlay" style="display:none; z-index: 20004;">
+    <div class="card">
+        <div>
+            <h2 class="card-title" style="color:var(--neon-pink);">ERROR SERIE (LAST 20)</h2>
+            <div class="card-sub">Foutenverloop van de laatste 20 sessies (oud → nieuw)</div>
+        </div>
+        <div id="error-series-chart" class="error-series-bar"></div>
+        <div class="runs-scroll">
+            <table id="error-series-table" class="highscore-table"></table>
+        </div>
+        <div id="error-series-summary" class="runs-day-totals"></div>
+        <button type="button" class="overlay-back-btn" onclick="closeErrorSeries()">TERUG NAAR MENU</button>
     </div>
 </div>
 
@@ -289,6 +319,8 @@
 <script>
     let selectedTables = [], monsters = [], score = 0, currentInput = "", gameActive = false, spawnTimeout;
     let penaltyActive = false, bossActive = false, bossHP = 15, baseSpeed = 1.4, useDivision = false, noSound = false, isCompleteMode = false;
+    // MODIF 02/01/2027 Lieven: State voor functieknoppen i.p.v. checkboxes
+    let flags = { division: false, complete: false, nosound: false, pause: false };
     let taskPool = [], audioCtx, bossMusicCount = 0;
     let isPaused = false, showPauseBtn = false, elapsedSeconds = 0, timerInterval = null;
     let errorCount = 0;
@@ -305,6 +337,17 @@
         '<svg class="invader-svg" viewBox="0 0 12 8"><path d="M2 0h2v1H2zm6 0h2v1H8zm-1 1h2v1H7zm-5 0h2v1H2zm-1 1h10v1H1zm0 1h2v1H1zm3 0h4v1H4zm5 0h2v1H9zm-8 1h1v1H1zm1 0h1v1H2zm8 0h1v1H10zm1 0h1v1H11zm-9 1h1v1H2zm2 0h4v1H4zm6 0h1v1H10zm-7 1h1v1H3zm5 0h1v1H8z"/></svg>',
         '<svg class="invader-svg" viewBox="0 0 8 8"><path d="M3 0h2v1H3zm1 1h2v1H4zM1 2h6v1H1zm0 1h1v1H1zm2 0h2v1H3zm3 0h1v1H6zm-5 1h6v1H1zm1 1h1v1H2zm3 0h1v1H5z"/></svg>'
     ];
+
+    function toggleFlag(name, btn) {
+        flags[name] = !flags[name];
+        btn.classList.toggle('active', flags[name]);
+        useDivision = flags.division;
+        isCompleteMode = flags.complete;
+        noSound = flags.nosound;
+        showPauseBtn = flags.pause;
+        syncSpaceMusicState();
+        updateStartHighscores();
+    }
 
     function requestMobileFullscreen() {
         const root = document.documentElement;
@@ -406,8 +449,8 @@
     function getCategoryKey() {
         if (selectedTables.length === 0) return null;
         const tablesStr = [...selectedTables].sort((a, b) => a - b).join(',');
-        const div = document.getElementById('check-division').checked ? 1 : 0;
-        const comp = document.getElementById('check-complete').checked ? 1 : 0;
+        const div = flags.division ? 1 : 0;
+        const comp = flags.complete ? 1 : 0;
         const spd = document.getElementById('speed-select').value;
         return `T:${tablesStr}|D:${div}|C:${comp}|S:${spd}`;
     }
@@ -415,8 +458,8 @@
     function getCategoryLabel() {
         if (selectedTables.length === 0) return "ALGEMENE HALL OF FAME";
         const tablesStr = [...selectedTables].sort((a, b) => a - b).join(',');
-        const div = document.getElementById('check-division').checked ? "DEEL" : "MAAL";
-        const comp = document.getElementById('check-complete').checked ? "COMPLETE" : "BOSS";
+        const div = flags.division ? "DEEL" : "MAAL";
+        const comp = flags.complete ? "COMPLETE" : "BOSS";
         const sel = document.getElementById('speed-select');
         const spd = sel.options[sel.selectedIndex].text;
         return `TAFELS [${tablesStr}] | ${div} | ${comp} | ${spd}`;
@@ -425,8 +468,8 @@
     function calculateMaxPossibleScore() {
         if (selectedTables.length === 0) return null;
         const spd = parseFloat(document.getElementById('speed-select').value);
-        const div = document.getElementById('check-division').checked;
-        const comp = document.getElementById('check-complete').checked;
+        const div = flags.division;
+        const comp = flags.complete;
         const mult = spd <= 0.5 ? 1 : spd <= 0.9 ? 2 : spd <= 1.4 ? 3 : 5;
 
         let taskSum = 0;
@@ -545,6 +588,58 @@
 
     function closeRecentRuns() {
         document.getElementById('runs-screen').style.display = 'none';
+    }
+
+    /* MODIF 02/01/2027 Lieven: ERROR-serie van de laatste 20 sessies */
+    function openErrorSeries() {
+        const runs = JSON.parse(localStorage.getItem(DB_KEY_RUNS) || '[]').slice(-20);
+        const chartEl = document.getElementById('error-series-chart');
+        const tableEl = document.getElementById('error-series-table');
+        const sumEl = document.getElementById('error-series-summary');
+
+        if (runs.length === 0) {
+            chartEl.innerHTML = "<div style='width:100%;text-align:center;color:#aaa;align-self:center;'>Nog geen sessies geregistreerd.</div>";
+            tableEl.innerHTML = "<tr><td style='text-align:center;padding:12px;'>Geen foutdata beschikbaar.</td></tr>";
+            sumEl.innerHTML = "<span>SESSIES: 0 | TOTAAL FOUTEN: 0</span>";
+            document.getElementById('error-screen').style.display = 'flex';
+            return;
+        }
+
+        const maxErr = Math.max(1, ...runs.map(r => Number(r.errors || 0)));
+        chartEl.innerHTML = runs.map((r, i) => {
+            const errs = Number(r.errors || 0);
+            const pct = Math.max(8, Math.round((errs / maxErr) * 100));
+            const color = errs === 0 ? "var(--alien-green)" : (r.aborted ? "var(--neon-blue)" : "var(--neon-pink)");
+            return `<div class="error-series-col" title="Sessie ${i + 1}: ${errs} fouten">` +
+                `<div class="error-series-柱" style="height:${pct}%;background:${color};"></div>` +
+                `<div class="error-series-lbl">${errs}</div>` +
+                `</div>`;
+        }).join('');
+
+        let html = "<tr><th>#</th><th>NAAM</th><th>DATUM</th><th>TIJDSTIP</th><th>OPTIES</th><th style='text-align:right'>FOUTEN</th></tr>";
+        let totalErr = 0, flawlessCount = 0;
+        [...runs].reverse().forEach((r, idx) => {
+            const errs = Number(r.errors || 0);
+            totalErr += errs;
+            if (errs === 0) flawlessCount++;
+            const errTxt = errs === 0 ? "<span style='color:var(--alien-green)'>FLAWLESS</span>" : `<span style='color:var(--neon-pink)'>${errs}</span>`;
+            const nameTxt = r.aborted ? `<span style='color:var(--neon-pink);font-weight:bold;'>STO</span>` : (r.name || "RUN");
+            html += `<tr><td>${idx + 1}.</td><td>${nameTxt}</td><td>${formatDateDisplay(r.dateKey)}</td><td>${r.timestamp || '-'}</td><td>${r.options}</td><td style='text-align:right'>${errTxt}</td></tr>`;
+        });
+        tableEl.innerHTML = html;
+
+        const avgErr = (totalErr / runs.length).toFixed(1);
+        sumEl.innerHTML = `<div class="runs-day-row">` +
+            `<span style="color:var(--neon-blue);">SESSIES: ${runs.length}/20</span>` +
+            `<span style="color:var(--neon-pink);">TOTAAL FOUTEN: ${totalErr}</span>` +
+            `<span>GEMIDDELD: ${avgErr}</span>` +
+            `<span style="color:var(--alien-green);">FLAWLESS: ${flawlessCount}</span>` +
+            `</div>`;
+        document.getElementById('error-screen').style.display = 'flex';
+    }
+
+    function closeErrorSeries() {
+        document.getElementById('error-screen').style.display = 'none';
     }
 
     function formatTime(sec) {
@@ -707,7 +802,7 @@
     }
 
     function syncSpaceMusicState() {
-        noSound = document.getElementById('check-nosound').checked;
+        noSound = flags.nosound;
         if (noSound || !gameActive || isPaused) stopSpaceMusic();
         else startSpaceMusic();
     }
@@ -789,10 +884,10 @@
         syncViewportHeight();
         requestMobileFullscreen();
         baseSpeed = parseFloat(document.getElementById('speed-select').value); 
-        useDivision = document.getElementById('check-division').checked; 
-        noSound = document.getElementById('check-nosound').checked;
-        isCompleteMode = document.getElementById('check-complete').checked;
-        showPauseBtn = document.getElementById('check-pause').checked;
+        useDivision = flags.division; 
+        noSound = flags.nosound;
+        isCompleteMode = flags.complete;
+        showPauseBtn = flags.pause;
         
         isPaused = false;
         errorCount = 0;
@@ -806,6 +901,7 @@
         document.getElementById('menu-screen').style.display = 'none'; 
         document.getElementById('hof-screen').style.display = 'none';
         document.getElementById('runs-screen').style.display = 'none';
+        document.getElementById('error-screen').style.display = 'none';
         document.getElementById('game-over-screen').style.display = 'none';
         document.getElementById('game-container').style.display = 'block';
         document.getElementById('stats').style.display = 'block'; 
@@ -1047,6 +1143,7 @@
         document.getElementById('game-over-screen').style.display = 'none';
         document.getElementById('hof-screen').style.display = 'none';
         document.getElementById('runs-screen').style.display = 'none';
+        document.getElementById('error-screen').style.display = 'none';
         document.getElementById('game-container').style.display = 'none';
         document.getElementById('menu-screen').style.display = 'flex';
         updateStartHighscores();
