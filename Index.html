@@ -112,14 +112,15 @@
         .table-btn.error-mode-btn { border-color: var(--neon-pink); color: #ff99b8; background: rgba(255,0,68,0.12); font-weight: bold; }
         .table-btn.error-mode-btn.active { background: var(--neon-pink); color: #fff; box-shadow: 0 0 16px rgba(255,0,68,0.65); }
 
-        /* MODIF 02/01/2027 Lieven: +- modus paneel (vervangt de tafelcijfers) */
         .pm-panel { display: none; flex-direction: column; gap: clamp(8px, 1.2vh, 16px); }
         .pm-panel.active { display: flex; }
-        .pm-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1.2vw, 18px); }
+        .pm-ops-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(8px, 1.2vw, 18px); }
+        .pm-ranges-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 1.2vw, 18px); }
         .pm-btn { padding: clamp(10px, 2vh, 24px) 8px; border: clamp(2px, 0.25vw, 3px) solid var(--alien-green); background: rgba(0,255,0,0.08); color: #d8ffd8; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(15px, 2.7vh, 32px); font-weight: bold; font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
         .pm-btn.active { background: var(--alien-green); color: #000; box-shadow: 0 0 16px rgba(0,255,0,0.45); }
 
         .menu-fn-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(6px, 1vw, 16px); }
+        .menu-fn-grid.pm-active { grid-template-columns: repeat(4, 1fr); }
         .fn-btn { padding: clamp(9px, 1.6vh, 20px) 8px; border: clamp(2px, 0.25vw, 3px) solid var(--fn-purple); background: rgba(184,77,255,0.1); color: #ebd6ff; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(12px, 2vh, 24px); font-weight: bold; font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
         .fn-btn.active { background: var(--fn-purple); color: #080012; box-shadow: 0 0 16px rgba(184,77,255,0.55); }
 
@@ -149,7 +150,8 @@
             .overlay { padding: 0; }
             .card { border-radius: 0; border-left: none; border-right: none; }
             .table-grid { grid-template-columns: repeat(4, 1fr); }
-            .menu-fn-grid { grid-template-columns: repeat(3, 1fr); }
+            .menu-fn-grid, .menu-fn-grid.pm-active { grid-template-columns: repeat(2, 1fr); }
+            .pm-ranges-row { grid-template-columns: repeat(2, 1fr); }
             #ui-bottom { height: calc(82px + env(safe-area-inset-bottom)); gap: 4px; }
             .display-val { display: none; }
             .key { height: 68px; font-size: 29px; margin: 2px; border-radius: 10px; }
@@ -184,7 +186,6 @@
         </div>
         <table id="start-highscore-box" class="highscore-table"></table>
 
-        <!-- MODIF 02/01/2027 Lieven: Tafelcijfers (verborgen wanneer +- modus actief is) -->
         <div id="tables-panel" class="table-grid">
             <button type="button" class="table-btn" onclick="toggleTable(1, this)">1</button>
             <button type="button" class="table-btn" onclick="toggleTable(2, this)">2</button>
@@ -199,21 +200,20 @@
             <button type="button" id="btn-error-mode" class="table-btn error-mode-btn" onclick="toggleErrorMode(this)">ERROR</button>
         </div>
 
-        <!-- MODIF 02/01/2027 Lieven: +- modus paneel (vervangt tafelcijfers) -->
         <div id="pm-panel" class="pm-panel">
-            <div class="pm-row">
-                <button type="button" id="pm-op-plus" class="pm-btn active" onclick="setPmOp('plus', this)">PLUS (+)</button>
-                <button type="button" id="pm-op-minus" class="pm-btn" onclick="setPmOp('minus', this)">MIN (-)</button>
-                <button type="button" id="pm-op-both" class="pm-btn" onclick="setPmOp('both', this)">ALLEBEI (+ / -)</button>
+            <div class="pm-ops-row">
+                <button type="button" id="pm-op-plus" class="pm-btn active" onclick="togglePmOp('plus', this)">PLUS (+)</button>
+                <button type="button" id="pm-op-minus" class="pm-btn" onclick="togglePmOp('minus', this)">MIN (-)</button>
             </div>
-            <div class="pm-row">
+            <div class="pm-ranges-row">
                 <button type="button" id="pm-max-10" class="pm-btn active" onclick="setPmMax(10, this)">T/M 10</button>
                 <button type="button" id="pm-max-20" class="pm-btn" onclick="setPmMax(20, this)">T/M 20</button>
                 <button type="button" id="pm-max-100" class="pm-btn" onclick="setPmMax(100, this)">T/M 100</button>
+                <button type="button" id="pm-max-1000" class="pm-btn" onclick="setPmMax(1000, this)">T/M 1000</button>
             </div>
         </div>
 
-        <div class="menu-fn-grid">
+        <div id="menu-fn-grid" class="menu-fn-grid">
             <button type="button" id="btn-pm-mode" class="fn-btn" style="border-color:var(--alien-green);color:#caffca;" onclick="togglePmMode(this)">+- MODUS</button>
             <button type="button" id="btn-division" class="fn-btn" onclick="toggleFlag('division', this)">DEELTAFELS</button>
             <button type="button" id="btn-complete" class="fn-btn" onclick="toggleFlag('complete', this)">COMPLETE MODE</button>
@@ -361,14 +361,14 @@
 
     let selectedTables = [], monsters = [], score = 0, currentInput = "", gameActive = false, spawnTimeout;
     let penaltyActive = false, bossActive = false, bossHP = 15, baseSpeed = 1.4, useDivision = false, noSound = false, isCompleteMode = false;
-    let errorModeActive = false, errorTaskPool = [];
-    // MODIF 02/01/2027 Lieven: +- modus variabelen
-    let pmModeActive = false, pmOp = 'plus', pmMax = 10;
+    // MODIF 02/01/2027 Lieven: Exacte foutenpool uit laatste 20 sessies + voortgangsteller
+    let errorModeActive = false, errorTaskPool = [], errorTotalCount = 0;
+    let pmModeActive = false, pmUsePlus = true, pmUseMinus = false, pmMax = 10;
     let flags = { division: false, complete: false, nosound: false, pause: false };
     let taskPool = [], audioCtx, bossMusicCount = 0;
     let isPaused = false, showPauseBtn = false, elapsedSeconds = 0, timerInterval = null;
     let errorCount = 0;
-    let sessionMissedTables = [];
+    let sessionMissedTasks = [];
     let stars = [], starAnimId = null;
     let spaceFeedbackTimeout = null;
     let spaceMusicInterval = null, spaceDroneOsc1 = null, spaceDroneOsc2 = null, spaceDroneGain = null;
@@ -398,19 +398,28 @@
         btn.classList.toggle('active', pmModeActive);
         document.getElementById('tables-panel').style.display = pmModeActive ? 'none' : 'grid';
         document.getElementById('pm-panel').classList.toggle('active', pmModeActive);
+        const divBtn = document.getElementById('btn-division');
+        divBtn.style.display = pmModeActive ? 'none' : '';
+        document.getElementById('menu-fn-grid').classList.toggle('pm-active', pmModeActive);
         updateStartHighscores();
     }
 
-    function setPmOp(op, btn) {
-        pmOp = op;
-        document.querySelectorAll('#pm-op-plus, #pm-op-minus, #pm-op-both').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+    function togglePmOp(op, btn) {
+        if (op === 'plus') {
+            if (pmUsePlus && !pmUseMinus) return;
+            pmUsePlus = !pmUsePlus;
+            btn.classList.toggle('active', pmUsePlus);
+        } else {
+            if (pmUseMinus && !pmUsePlus) return;
+            pmUseMinus = !pmUseMinus;
+            btn.classList.toggle('active', pmUseMinus);
+        }
         updateStartHighscores();
     }
 
     function setPmMax(maxVal, btn) {
         pmMax = maxVal;
-        document.querySelectorAll('#pm-max-10, #pm-max-20, #pm-max-100').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#pm-max-10, #pm-max-20, #pm-max-100, #pm-max-1000').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         updateStartHighscores();
     }
@@ -529,9 +538,14 @@
         starAnimId = requestAnimationFrame(drawStarfield);
     }
 
+    function getPmOpCode() {
+        if (pmUsePlus && pmUseMinus) return 'both';
+        return pmUseMinus ? 'minus' : 'plus';
+    }
+
     function getCategoryKey() {
         if (pmModeActive) {
-            return `PM|OP:${pmOp}|MAX:${pmMax}|C:${flags.complete ? 1 : 0}|S:${getSpeedValue()}`;
+            return `PM|OP:${getPmOpCode()}|MAX:${pmMax}|C:${flags.complete ? 1 : 0}|S:${getSpeedValue()}`;
         }
         if (errorModeActive) {
             const tStr = selectedTables.length ? [...selectedTables].sort((a, b) => a - b).join(',') : 'ALL';
@@ -547,12 +561,13 @@
 
     function getCategoryLabel() {
         if (pmModeActive) {
-            const opTxt = pmOp === 'plus' ? 'PLUS (+)' : (pmOp === 'minus' ? 'MIN (-)' : 'ALLEBEI (+ / -)');
+            const opCode = getPmOpCode();
+            const opTxt = opCode === 'both' ? 'PLUS + MIN' : (opCode === 'minus' ? 'MIN (-)' : 'PLUS (+)');
             return `+- MODUS • ${opTxt} T/M ${pmMax} | ${flags.complete ? "COMPLETE" : "BOSS"} | ${getSpeedName()}`;
         }
         if (errorModeActive) {
-            const tStr = selectedTables.length ? `TAFELS [${[...selectedTables].sort((a, b) => a - b).join(',')}]` : "ALLE FOUTE TAFELS";
-            return `ERROR MODUS • ${tStr} | ${flags.division ? "DEEL" : "MAAL"} | ${getSpeedName()}`;
+            const tStr = selectedTables.length ? `TAFELS [${[...selectedTables].sort((a, b) => a - b).join(',')}]` : "ALLE FOUTE SOMMEN";
+            return `ERROR MODUS • ${tStr} | ${getSpeedName()}`;
         }
         if (selectedTables.length === 0) return "ALGEMENE HALL OF FAME";
         const tablesStr = [...selectedTables].sort((a, b) => a - b).join(',');
@@ -567,8 +582,11 @@
         const mult = spd <= 0.5 ? 1 : spd <= 0.9 ? 2 : spd <= 1.4 ? 3 : 5;
 
         if (pmModeActive) {
-            const totalTasks = pmMax * (pmOp === 'both' ? 2 : 1);
-            const ptsPerTask = (10 + (pmMax >= 100 ? 6 : pmMax >= 20 ? 4 : 2)) * mult;
+            const opCount = (pmUsePlus ? 1 : 0) + (pmUseMinus ? 1 : 0);
+            const totalTasks = pmMax * Math.max(1, opCount);
+            const rangeBonus = pmMax >= 1000 ? 8 : (pmMax >= 100 ? 6 : (pmMax >= 20 ? 4 : 2));
+            const opBonus = opCount === 2 ? 3 : (pmUseMinus ? 2 : 1);
+            const ptsPerTask = (rangeBonus + opBonus + 1) * mult;
             if (flags.complete) return totalTasks * ptsPerTask;
             const threshold = getBossThresholdForSpeed(spd);
             return Math.round(threshold + 15 * ptsPerTask);
@@ -636,7 +654,7 @@
             score: score,
             time: elapsedSeconds,
             errors: errorCount,
-            missedTables: [...sessionMissedTables],
+            missedTasks: [...sessionMissedTasks],
             aborted: isAborted
         });
         localStorage.setItem(DB_KEY_RUNS, JSON.stringify(runs.slice(-20)));
@@ -777,6 +795,16 @@
         return calculateTaskPoints(m.table || 1, !!m.isDiv);
     }
 
+    function recordMissedTask(taskObj) {
+        if (!taskObj || !taskObj.text || taskObj.answer === undefined) return;
+        sessionMissedTasks.push({
+            text: String(taskObj.text),
+            answer: Number(taskObj.answer),
+            table: Number(taskObj.table || 1),
+            isDiv: !!taskObj.isDiv
+        });
+    }
+
     function togglePause() {
         if (!gameActive) return;
         isPaused = !isPaused;
@@ -790,8 +818,12 @@
                 let totalPenalty = 0;
                 visibleTargets.forEach(m => {
                     totalPenalty += getMonsterPenaltyPoints(m);
-                    const tNum = bossActive ? m.currentTable : m.table;
-                    if (tNum) sessionMissedTables.push(tNum);
+                    recordMissedTask({
+                        text: m.taskText || (bossActive ? document.getElementById('boss-math')?.innerText : m.element.querySelector('.math-bubble')?.innerText),
+                        answer: m.answer,
+                        table: bossActive ? m.currentTable : m.table,
+                        isDiv: bossActive ? m.currentIsDiv : m.isDiv
+                    });
                 });
                 errorCount += visibleTargets.length;
                 score = Math.max(0, score - totalPenalty);
@@ -950,9 +982,11 @@
         taskPool.sort(() => Math.random() - 0.5);
     }
 
-    /* MODIF 02/01/2027 Lieven: Genereer som voor +- modus (t/m 10, 20 of 100) */
     function generatePmTask() {
-        const ops = pmOp === 'both' ? ['+', '-'] : (pmOp === 'plus' ? ['+'] : ['-']);
+        const ops = [];
+        if (pmUsePlus) ops.push('+');
+        if (pmUseMinus) ops.push('-');
+        if (ops.length === 0) ops.push('+');
         const op = ops[Math.floor(Math.random() * ops.length)];
         if (op === '+') {
             const a = Math.floor(Math.random() * (pmMax + 1));
@@ -964,45 +998,37 @@
         return { text: `${a}-${b}`, answer: a - b, table: 1, isDiv: true };
     }
 
+    /* MODIF 02/01/2027 Lieven: Enkel exacte fouten uit de laatste 20 sessies (geen fallback, geen hervulling) */
     function buildErrorTaskPool() {
         const runs = JSON.parse(localStorage.getItem(DB_KEY_RUNS) || '[]').slice(-20);
-        const missed = [];
+        const collected = [];
         runs.forEach(r => {
-            if (Array.isArray(r.missedTables)) {
-                r.missedTables.forEach(t => {
-                    const num = Number(t);
-                    if (num >= 1 && num <= 10) missed.push(num);
+            if (Array.isArray(r.missedTasks)) {
+                r.missedTasks.forEach(item => {
+                    if (!item || !item.text || item.answer === undefined) return;
+                    const tNum = Number(item.table || 1);
+                    if (selectedTables.length > 0 && !selectedTables.includes(tNum)) return;
+                    collected.push({
+                        text: String(item.text),
+                        answer: Number(item.answer),
+                        table: tNum,
+                        isDiv: !!item.isDiv
+                    });
                 });
             }
         });
-        const filtered = selectedTables.length > 0
-            ? missed.filter(t => selectedTables.includes(t))
-            : missed;
-        const sourceTables = filtered.length > 0
-            ? filtered
-            : (selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9]);
-
-        errorTaskPool = [];
-        sourceTables.forEach(t => {
-            for (let n = 1; n <= 10; n++) {
-                errorTaskPool.push({ t: t, n: n, isDiv: false });
-                if (useDivision) errorTaskPool.push({ t: t, n: n, isDiv: true });
-            }
-        });
-        errorTaskPool.sort(() => Math.random() - 0.5);
+        errorTaskPool = collected.sort(() => Math.random() - 0.5);
+        errorTotalCount = errorTaskPool.length;
     }
 
     function generateMathTask() {
+        if (errorModeActive) {
+            if (errorTaskPool.length === 0) return null;
+            return errorTaskPool.pop();
+        }
         if (pmModeActive) {
             if (taskPool.length > 0) taskPool.pop();
             return generatePmTask();
-        }
-        if (errorModeActive) {
-            if (errorTaskPool.length === 0) buildErrorTaskPool();
-            const taskObj = errorTaskPool.pop();
-            return taskObj.isDiv
-                ? { text: `${taskObj.t * taskObj.n}:${taskObj.t}`, answer: taskObj.n, table: taskObj.t, isDiv: true }
-                : { text: `${taskObj.t}x${taskObj.n}`, answer: taskObj.t * taskObj.n, table: taskObj.t, isDiv: false };
         }
         if(taskPool.length === 0) initializeTaskPool();
         const taskObj = taskPool.pop();
@@ -1014,8 +1040,9 @@
     function calculateTaskPoints(tableNum, isDivision) {
         const mult = baseSpeed <= 0.5 ? 1 : baseSpeed <= 0.9 ? 2 : baseSpeed <= 1.4 ? 3 : 5;
         if (pmModeActive) {
-            const rangeBonus = pmMax >= 100 ? 6 : (pmMax >= 20 ? 4 : 2);
-            const opBonus = pmOp === 'both' ? 3 : (pmOp === 'minus' ? 2 : 1);
+            const opCount = (pmUsePlus ? 1 : 0) + (pmUseMinus ? 1 : 0);
+            const rangeBonus = pmMax >= 1000 ? 8 : (pmMax >= 100 ? 6 : (pmMax >= 20 ? 4 : 2));
+            const opBonus = opCount === 2 ? 3 : (pmUseMinus ? 2 : 1);
             return (rangeBonus + opBonus + (isDivision ? 1 : 0)) * mult;
         }
         const poolLen = errorModeActive ? Math.max(1, selectedTables.length || 1) : selectedTables.length;
@@ -1031,15 +1058,24 @@
 
     function press(k) { initAudio(); if(k === 'C') currentInput = ""; else if(currentInput.length < 3) currentInput += k; updateInputDisplays(); }
 
+    /* MODIF 02/01/2027 Lieven: Balk bovenaan toont exacte vooruitgang in ERROR-sessie */
     function updateBossSlider() {
         const fill = document.getElementById('boss-progress-fill');
         if (errorModeActive) {
-            fill.style.width = "100%";
+            if (errorTotalCount <= 0) {
+                fill.style.width = "100%";
+                fill.style.background = "var(--neon-pink)";
+                return;
+            }
+            const remaining = errorTaskPool.length + monsters.length;
+            const pct = Math.min(100, Math.max(0, ((errorTotalCount - remaining) / errorTotalCount) * 100));
+            fill.style.width = pct + "%";
             fill.style.background = "var(--neon-pink)";
             return;
         }
         if(isCompleteMode) {
-            const total = pmModeActive ? (pmMax * (pmOp === 'both' ? 2 : 1)) : (selectedTables.length * (useDivision ? 20 : 10));
+            const opCount = (pmUsePlus ? 1 : 0) + (pmUseMinus ? 1 : 0);
+            const total = pmModeActive ? (pmMax * Math.max(1, opCount)) : (selectedTables.length * (useDivision ? 20 : 10));
             const remaining = taskPool.length + monsters.length;
             const pct = Math.min(100, Math.max(0, ((total - remaining) / Math.max(1, total)) * 100));
             fill.style.width = pct + "%";
@@ -1058,24 +1094,29 @@
         syncViewportHeight();
         requestMobileFullscreen();
         baseSpeed = getSpeedValue(); 
-        useDivision = flags.division; 
+        useDivision = pmModeActive ? false : flags.division; 
         noSound = flags.nosound;
         isCompleteMode = errorModeActive ? false : flags.complete;
         showPauseBtn = flags.pause;
         
         isPaused = false;
         errorCount = 0;
-        sessionMissedTables = [];
+        sessionMissedTasks = [];
         const pBtn = document.getElementById('pause-btn');
         pBtn.style.display = showPauseBtn ? 'block' : 'none';
         pBtn.innerText = "PAUZE";
         pBtn.style.background = "var(--neon-blue)";
 
-        if (pmModeActive) {
-            const total = pmMax * (pmOp === 'both' ? 2 : 1);
-            taskPool = Array.from({ length: total }, (_, i) => i);
-        } else if (errorModeActive) {
+        if (errorModeActive) {
             buildErrorTaskPool();
+            if (errorTotalCount === 0) {
+                alert("Geen fouten gevonden in de laatste 20 sessies voor deze selectie.");
+                return;
+            }
+        } else if (pmModeActive) {
+            const opCount = (pmUsePlus ? 1 : 0) + (pmUseMinus ? 1 : 0);
+            const total = pmMax * Math.max(1, opCount);
+            taskPool = Array.from({ length: total }, (_, i) => i);
         } else {
             initializeTaskPool();
         }
@@ -1104,12 +1145,17 @@
 
     function spawn() {
         if(!gameActive || bossActive || isPaused) return;
-        if(!errorModeActive && isCompleteMode && taskPool.length === 0) return;
-        if(!errorModeActive && !isCompleteMode && score >= getBossThreshold()) { startBossFight(); return; }
+        if (errorModeActive) {
+            if (errorTaskPool.length === 0) return;
+        } else {
+            if(isCompleteMode && taskPool.length === 0) return;
+            if(!isCompleteMode && score >= getBossThreshold()) { startBossFight(); return; }
+        }
         const task = generateMathTask();
+        if (!task) return;
         const isRainbowChance = !pmModeActive && !errorModeActive && !isCompleteMode && Math.random() < 0.12;
         const viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-        const m = { x: -105, y: Math.random() * Math.max(80, viewH - 235) + 50, answer: task.answer, table: task.table, isDiv: task.isDiv, isRainbow: isRainbowChance, stage: 1, element: document.createElement('div') };
+        const m = { x: -105, y: Math.random() * Math.max(80, viewH - 235) + 50, answer: task.answer, table: task.table, isDiv: task.isDiv, taskText: task.text, isRainbow: isRainbowChance, stage: 1, element: document.createElement('div') };
         m.element.className = 'invader' + (m.isRainbow ? ' rainbow' : '');
         m.element.innerHTML = `<div class="math-bubble">${task.text}</div>${alienShapes[Math.floor(Math.random()*3)]}`;
         m.element.style.top = m.y + 'px';
@@ -1133,7 +1179,7 @@
         monsters.push(b); generateBossSum();
     }
 
-    function generateBossSum() { const task = generateMathTask(); monsters[0].answer = task.answer; monsters[0].currentTable = task.table; monsters[0].currentIsDiv = task.isDiv; document.getElementById('boss-math').innerText = task.text; }
+    function generateBossSum() { const task = generateMathTask(); if (!task) return; monsters[0].answer = task.answer; monsters[0].currentTable = task.table; monsters[0].currentIsDiv = task.isDiv; monsters[0].taskText = task.text; document.getElementById('boss-math').innerText = task.text; }
 
     function submit() {
         if(!gameActive || isPaused || currentInput === "") return;
@@ -1150,7 +1196,7 @@
                 document.getElementById('score-val').innerText = score;
                 if(bossHP <= 0) bossVictorySequence(m); else generateBossSum();
             } else if(m.isRainbow && m.stage === 1) {
-                m.stage = 2; const next = generateMathTask(); m.answer = next.answer; m.table = next.table; m.isDiv = next.isDiv;
+                m.stage = 2; const next = generateMathTask(); if (!next) return; m.answer = next.answer; m.table = next.table; m.isDiv = next.isDiv; m.taskText = next.text;
                 m.element.querySelector('.math-bubble').innerText = next.text;
                 createExplosion(m.x + 30, m.y + 30, '#fff', 15);
             } else {
@@ -1170,7 +1216,9 @@
                     }
                     document.getElementById('score-val').innerText = score;
                     updateBossSlider();
-                    if(!errorModeActive && isCompleteMode && taskPool.length === 0 && monsters.length === 0) {
+                    if (errorModeActive && errorTaskPool.length === 0 && monsters.length === 0) {
+                        setTimeout(() => endGame(true), 400);
+                    } else if(!errorModeActive && isCompleteMode && taskPool.length === 0 && monsters.length === 0) {
                         setTimeout(() => endGame(true), 500);
                     }
                 }, 100);
@@ -1184,11 +1232,14 @@
             if (monsters.length > 0) {
                 const front = [...monsters].sort((a, b) => b.x - a.x)[0];
                 penaltyPts = getMonsterPenaltyPoints(front);
-                const tNum = bossActive ? front.currentTable : front.table;
-                if (tNum) sessionMissedTables.push(tNum);
+                recordMissedTask({
+                    text: front.taskText || (bossActive ? document.getElementById('boss-math')?.innerText : front.element.querySelector('.math-bubble')?.innerText),
+                    answer: front.answer,
+                    table: bossActive ? front.currentTable : front.table,
+                    isDiv: bossActive ? front.currentIsDiv : front.isDiv
+                });
             } else {
                 penaltyPts = calculateTaskPoints(selectedTables[0] || 1, useDivision);
-                if (selectedTables[0]) sessionMissedTables.push(selectedTables[0]);
             }
             score = Math.max(0, score - penaltyPts);
             document.getElementById('score-val').innerText = score;
@@ -1219,7 +1270,12 @@
             m.x += bossActive ? (baseSpeed * 0.3) : speed; m.element.style.left = m.x + 'px';
             const limit = bossActive ? Math.max(280, window.innerWidth * 0.34) : shipLimit;
             if(m.x > window.innerWidth - limit) {
-                if (m.table) sessionMissedTables.push(m.table);
+                recordMissedTask({
+                    text: m.taskText || m.element.querySelector('.math-bubble')?.innerText,
+                    answer: m.answer,
+                    table: m.table,
+                    isDiv: m.isDiv
+                });
                 endGame(false);
             }
         });
@@ -1232,10 +1288,10 @@
         document.getElementById('game-over-screen').style.display = 'flex';
         const title = document.getElementById('end-title');
         if(win) {
-            title.innerText = isCompleteMode ? "MISSIE VOLBRACHT" : "BAAS VERSLAGEN!";
+            title.innerText = errorModeActive ? "FOUTEN GEZUIVERD!" : (isCompleteMode ? "MISSIE VOLBRACHT" : "BAAS VERSLAGEN!");
             title.style.color = "var(--alien-green)";
             const v = document.getElementById('victory-announcement');
-            v.innerText = isCompleteMode ? "BASIS VEILIG!\nSCORE: " + score : "OVERWINNING!\nSCORE: " + score;
+            v.innerText = errorModeActive ? "ERROR SESSIE KLAAR!\nSCORE: " + score : (isCompleteMode ? "BASIS VEILIG!\nSCORE: " + score : "OVERWINNING!\nSCORE: " + score);
             v.style.display = 'block';
         } else {
             title.innerText = "BASIS VERWOEST";
