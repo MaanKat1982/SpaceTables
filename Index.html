@@ -106,21 +106,26 @@
         .card-title { color: var(--neon-blue); margin: 0; font-size: clamp(24px, 4.4vh, 52px); letter-spacing: 0.06em; }
         .card-sub { font-size: clamp(12px, 1.9vh, 22px); color: var(--alien-green); }
 
-        .table-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(6px, 1.1vw, 18px); margin: 0; flex: 0 1 auto; }
-        .table-btn { padding: clamp(10px, 2.1vh, 26px) 6px; border: clamp(2px, 0.25vw, 3px) solid var(--neon-blue); background: transparent; color: white; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(18px, 3.3vh, 38px); font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
+        /* MODIF 02/01/2027 Lieven: 11 vakken in tafelgrid (1-10 + ERROR-knop) */
+        .table-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(6px, 1vw, 16px); margin: 0; flex: 0 1 auto; }
+        .table-btn { padding: clamp(10px, 2vh, 24px) 6px; border: clamp(2px, 0.25vw, 3px) solid var(--neon-blue); background: transparent; color: white; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(17px, 3.1vh, 36px); font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
         .table-btn.active { background: var(--neon-blue); color: #000; font-weight: bold; }
+        .table-btn.error-mode-btn { border-color: var(--neon-pink); color: #ff99b8; background: rgba(255,0,68,0.12); font-weight: bold; }
+        .table-btn.error-mode-btn.active { background: var(--neon-pink); color: #fff; box-shadow: 0 0 16px rgba(255,0,68,0.65); }
 
-        /* MODIF 02/01/2027 Lieven: Functieknoppen in aparte kleur (paars) i.p.v. vinkjes */
         .menu-fn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(6px, 1vw, 16px); }
         .fn-btn { padding: clamp(9px, 1.6vh, 20px) 8px; border: clamp(2px, 0.25vw, 3px) solid var(--fn-purple); background: rgba(184,77,255,0.1); color: #ebd6ff; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(12px, 2vh, 24px); font-weight: bold; font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
         .fn-btn.active { background: var(--fn-purple); color: #080012; box-shadow: 0 0 16px rgba(184,77,255,0.55); }
 
-        .menu-speed-select { background:#000; color:var(--neon-blue); border:clamp(1.5px, 0.25vw, 3px) solid var(--neon-blue); padding:clamp(8px, 1.6vh, 18px) clamp(10px, 1.6vw, 18px); font-size:clamp(15px, 2.5vh, 30px); border-radius:clamp(8px, 1vw, 14px); font-family:inherit; width: 100%; cursor: pointer; }
+        /* MODIF 02/01/2027 Lieven: Moeilijkheidsniveau als slider */
+        .speed-slider-box { background: rgba(0,210,255,0.07); border: clamp(1.5px, 0.25vw, 3px) solid var(--neon-blue); border-radius: clamp(8px, 1vw, 14px); padding: clamp(8px, 1.3vh, 16px) clamp(12px, 2vw, 24px); display: flex; flex-direction: column; gap: 6px; }
+        .speed-slider-header { display: flex; justify-content: space-between; align-items: center; font-size: clamp(13px, 2.2vh, 26px); color: var(--neon-blue); font-weight: bold; }
+        .speed-slider-ticks { display: flex; justify-content: space-between; font-size: clamp(10px, 1.6vh, 18px); color: #9ecfff; }
+        input[type="range"].speed-slider { width: 100%; height: clamp(12px, 2vh, 22px); accent-color: var(--neon-blue); cursor: pointer; margin: 0; }
 
-        /* MODIF 02/01/2027 Lieven: START MISSIE groot bovenaan, secundaire knoppen eronder */
         .menu-actions-wrap { display:flex; flex-direction:column; gap:clamp(8px, 1.3vh, 16px); }
         .start-mission-btn { background:var(--alien-green); color:#000; border:none; width:100%; border-radius:clamp(10px, 1.3vw, 16px); padding:clamp(14px, 2.8vh, 34px) 14px; font-weight:900; font-size:clamp(20px, 3.8vh, 44px); letter-spacing:0.05em; cursor:pointer; box-shadow:0 0 22px rgba(0,255,0,0.35); }
-        .menu-sub-row { display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(8px, 1.3vw, 18px); }
+        .menu-sub-row { display:grid; grid-template-columns:repeat(2, 1fr); gap:clamp(8px, 1.3vw, 18px); }
         .menu-sub-row button { border-radius:clamp(8px, 1.2vw, 14px); padding:clamp(11px, 2vh, 24px) 8px; font-weight:bold; font-size:clamp(13px, 2.2vh, 26px); cursor:pointer; }
 
         .highscore-table { width: 100%; font-size: clamp(12px, 2.1vh, 24px); color: var(--neon-blue); margin: 0; border-collapse: collapse; text-align: left; }
@@ -130,7 +135,6 @@
         .hof-max-banner { background: rgba(0,255,0,0.1); border: 2px solid var(--alien-green); color: var(--alien-green); padding: clamp(7px, 1.4vh, 16px) 14px; border-radius: clamp(8px, 1vw, 14px); font-size: clamp(14px, 2.4vh, 28px); font-weight: bold; }
         .legend-bar { font-size: clamp(11px, 1.8vh, 21px); color: #9ecfff; background: rgba(0,210,255,0.08); border: 1px solid rgba(0,210,255,0.3); border-radius: 8px; padding: clamp(5px, 1vh, 12px) 10px; }
 
-        /* MODIF 02/01/2027 Lieven: Foutenreeks balk voor ERROR-overzicht */
         .error-series-bar { display:flex; align-items:flex-end; gap:4px; height:clamp(70px, 14vh, 140px); padding:10px; border-radius:10px; background:rgba(255,0,68,0.08); border:1px solid rgba(255,0,68,0.4); }
         .error-series-col { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:3px; }
         .error-series-柱 { width:100%; border-radius:4px 4px 0 0; min-height:6px; }
@@ -139,6 +143,7 @@
         @media (max-width: 960px) and (orientation: landscape) {
             .overlay { padding: 0; }
             .card { border-radius: 0; border-left: none; border-right: none; }
+            .table-grid { grid-template-columns: repeat(4, 1fr); }
             .menu-fn-grid { grid-template-columns: repeat(2, 1fr); }
             #ui-bottom { height: calc(82px + env(safe-area-inset-bottom)); gap: 4px; }
             .display-val { display: none; }
@@ -173,6 +178,7 @@
             <div id="start-hs-label" class="card-sub">ALGEMENE TOP 3</div>
         </div>
         <table id="start-highscore-box" class="highscore-table"></table>
+        <!-- MODIF 02/01/2027 Lieven: ERROR-knop bij de tafels -->
         <div class="table-grid">
             <button type="button" class="table-btn" onclick="toggleTable(1, this)">1</button>
             <button type="button" class="table-btn" onclick="toggleTable(2, this)">2</button>
@@ -184,29 +190,33 @@
             <button type="button" class="table-btn" onclick="toggleTable(8, this)">8</button>
             <button type="button" class="table-btn" onclick="toggleTable(9, this)">9</button>
             <button type="button" class="table-btn" onclick="toggleTable(10, this)">10</button>
+            <button type="button" id="btn-error-mode" class="table-btn error-mode-btn" onclick="toggleErrorMode(this)">ERROR</button>
         </div>
-        <!-- MODIF 02/01/2027 Lieven: Functieknoppen in aparte paarse kleur -->
         <div class="menu-fn-grid">
             <button type="button" id="btn-division" class="fn-btn" onclick="toggleFlag('division', this)">DEELTAFELS</button>
             <button type="button" id="btn-complete" class="fn-btn" onclick="toggleFlag('complete', this)">COMPLETE MODE</button>
             <button type="button" id="btn-nosound" class="fn-btn" onclick="toggleFlag('nosound', this)">NO SOUND</button>
             <button type="button" id="btn-pause" class="fn-btn" onclick="toggleFlag('pause', this)">PAUZE-KNOP</button>
         </div>
-        <div>
-             <select id="speed-select" class="menu-speed-select" onchange="updateStartHighscores()">
-                <option value="0.5">SLOWMO</option>
-                <option value="0.9">REKRUUT</option>
-                <option value="1.4" selected>SOLDAAT</option>
-                <option value="2.2">ELITE</option>
-            </select>
+        <!-- MODIF 02/01/2027 Lieven: Moeilijkheidsniveau als slider -->
+        <div class="speed-slider-box">
+            <div class="speed-slider-header">
+                <span>MOEILIJKHEIDSGRAAD</span>
+                <span id="speed-label" style="color:var(--alien-green);">SOLDAAT</span>
+            </div>
+            <input type="range" id="speed-slider" class="speed-slider" min="0" max="3" step="1" value="2" oninput="onSpeedSliderChange()">
+            <div class="speed-slider-ticks">
+                <span>SLOWMO</span>
+                <span>REKRUUT</span>
+                <span>SOLDAAT</span>
+                <span>ELITE</span>
+            </div>
         </div>
-        <!-- MODIF 02/01/2027 Lieven: START MISSIE groot bovenaan, overige knoppen eronder -->
         <div class="menu-actions-wrap">
             <button type="button" class="start-mission-btn" onclick="startGame()">START MISSIE</button>
             <div class="menu-sub-row">
                 <button type="button" onclick="openHallOfFame()" style="background:var(--neon-blue); color:#000; border:none;">HALL OF FAME</button>
                 <button type="button" onclick="openRecentRuns()" style="background:#223366; color:#fff; border:2px solid var(--neon-blue);">LAST 20</button>
-                <button type="button" onclick="openErrorSeries()" style="background:#4a0d22; color:#ff99b8; border:2px solid var(--neon-pink);">ERROR</button>
             </div>
         </div>
         <div class="legend-bar">
@@ -239,11 +249,13 @@
             <table id="runs-table" class="highscore-table"></table>
         </div>
         <div id="runs-totals" class="runs-day-totals"></div>
-        <button type="button" class="overlay-back-btn" onclick="closeRecentRuns()">TERUG NAAR MENU</button>
+        <div style="display:flex; gap:10px;">
+            <button type="button" onclick="closeRecentRuns(); openErrorSeries();" style="background:#4a0d22; color:#ff99b8; border:2px solid var(--neon-pink); padding:12px; width:35%; border-radius:12px; font-weight:bold; font-size:clamp(14px, 2.2vh, 24px); cursor:pointer;">ERROR SERIE</button>
+            <button type="button" class="overlay-back-btn" style="width:65%;" onclick="closeRecentRuns()">TERUG NAAR MENU</button>
+        </div>
     </div>
 </div>
 
-<!-- MODIF 02/01/2027 Lieven: ERROR-overzicht (serie van laatste 20 sessies) -->
 <div id="error-screen" class="overlay" style="display:none; z-index: 20004;">
     <div class="card">
         <div>
@@ -317,13 +329,23 @@
 </div>
 
 <script>
+    const SPEED_LEVELS = [
+        { name: "SLOWMO", value: 0.5 },
+        { name: "REKRUUT", value: 0.9 },
+        { name: "SOLDAAT", value: 1.4 },
+        { name: "ELITE", value: 2.2 }
+    ];
+
     let selectedTables = [], monsters = [], score = 0, currentInput = "", gameActive = false, spawnTimeout;
     let penaltyActive = false, bossActive = false, bossHP = 15, baseSpeed = 1.4, useDivision = false, noSound = false, isCompleteMode = false;
-    // MODIF 02/01/2027 Lieven: State voor functieknoppen i.p.v. checkboxes
+    // MODIF 02/01/2027 Lieven: ERROR-modus bij de tafels + foutentafels uit laatste 20 sessies
+    let errorModeActive = false, errorTaskPool = [];
     let flags = { division: false, complete: false, nosound: false, pause: false };
     let taskPool = [], audioCtx, bossMusicCount = 0;
     let isPaused = false, showPauseBtn = false, elapsedSeconds = 0, timerInterval = null;
     let errorCount = 0;
+    // MODIF 02/01/2027 Lieven: Bijhouden van foute tafels tijdens huidige sessie
+    let sessionMissedTables = [];
     let stars = [], starAnimId = null;
     let spaceFeedbackTimeout = null;
     let spaceMusicInterval = null, spaceDroneOsc1 = null, spaceDroneOsc2 = null, spaceDroneGain = null;
@@ -337,6 +359,29 @@
         '<svg class="invader-svg" viewBox="0 0 12 8"><path d="M2 0h2v1H2zm6 0h2v1H8zm-1 1h2v1H7zm-5 0h2v1H2zm-1 1h10v1H1zm0 1h2v1H1zm3 0h4v1H4zm5 0h2v1H9zm-8 1h1v1H1zm1 0h1v1H2zm8 0h1v1H10zm1 0h1v1H11zm-9 1h1v1H2zm2 0h4v1H4zm6 0h1v1H10zm-7 1h1v1H3zm5 0h1v1H8z"/></svg>',
         '<svg class="invader-svg" viewBox="0 0 8 8"><path d="M3 0h2v1H3zm1 1h2v1H4zM1 2h6v1H1zm0 1h1v1H1zm2 0h2v1H3zm3 0h1v1H6zm-5 1h6v1H1zm1 1h1v1H2zm3 0h1v1H5z"/></svg>'
     ];
+
+    function getSpeedIndex() {
+        return Math.max(0, Math.min(3, parseInt(document.getElementById('speed-slider').value, 10) || 0));
+    }
+
+    function getSpeedValue() {
+        return SPEED_LEVELS[getSpeedIndex()].value;
+    }
+
+    function getSpeedName() {
+        return SPEED_LEVELS[getSpeedIndex()].name;
+    }
+
+    function onSpeedSliderChange() {
+        document.getElementById('speed-label').innerText = getSpeedName();
+        updateStartHighscores();
+    }
+
+    function toggleErrorMode(btn) {
+        errorModeActive = !errorModeActive;
+        btn.classList.toggle('active', errorModeActive);
+        updateStartHighscores();
+    }
 
     function toggleFlag(name, btn) {
         flags[name] = !flags[name];
@@ -447,27 +492,34 @@
     }
 
     function getCategoryKey() {
+        if (errorModeActive) {
+            const tStr = selectedTables.length ? [...selectedTables].sort((a, b) => a - b).join(',') : 'ALL';
+            return `ERR|T:${tStr}|D:${flags.division ? 1 : 0}|S:${getSpeedValue()}`;
+        }
         if (selectedTables.length === 0) return null;
         const tablesStr = [...selectedTables].sort((a, b) => a - b).join(',');
         const div = flags.division ? 1 : 0;
         const comp = flags.complete ? 1 : 0;
-        const spd = document.getElementById('speed-select').value;
+        const spd = getSpeedValue();
         return `T:${tablesStr}|D:${div}|C:${comp}|S:${spd}`;
     }
 
     function getCategoryLabel() {
+        if (errorModeActive) {
+            const tStr = selectedTables.length ? `TAFELS [${[...selectedTables].sort((a, b) => a - b).join(',')}]` : "ALLE FOUTE TAFELS";
+            return `ERROR MODUS • ${tStr} | ${flags.division ? "DEEL" : "MAAL"} | ${getSpeedName()}`;
+        }
         if (selectedTables.length === 0) return "ALGEMENE HALL OF FAME";
         const tablesStr = [...selectedTables].sort((a, b) => a - b).join(',');
         const div = flags.division ? "DEEL" : "MAAL";
         const comp = flags.complete ? "COMPLETE" : "BOSS";
-        const sel = document.getElementById('speed-select');
-        const spd = sel.options[sel.selectedIndex].text;
-        return `TAFELS [${tablesStr}] | ${div} | ${comp} | ${spd}`;
+        return `TAFELS [${tablesStr}] | ${div} | ${comp} | ${getSpeedName()}`;
     }
 
     function calculateMaxPossibleScore() {
+        if (errorModeActive) return null;
         if (selectedTables.length === 0) return null;
-        const spd = parseFloat(document.getElementById('speed-select').value);
+        const spd = getSpeedValue();
         const div = flags.division;
         const comp = flags.complete;
         const mult = spd <= 0.5 ? 1 : spd <= 0.9 ? 2 : spd <= 1.4 ? 3 : 5;
@@ -530,6 +582,7 @@
             score: score,
             time: elapsedSeconds,
             errors: errorCount,
+            missedTables: [...sessionMissedTables],
             aborted: isAborted
         });
         localStorage.setItem(DB_KEY_RUNS, JSON.stringify(runs.slice(-20)));
@@ -590,7 +643,6 @@
         document.getElementById('runs-screen').style.display = 'none';
     }
 
-    /* MODIF 02/01/2027 Lieven: ERROR-serie van de laatste 20 sessies */
     function openErrorSeries() {
         const runs = JSON.parse(localStorage.getItem(DB_KEY_RUNS) || '[]').slice(-20);
         const chartEl = document.getElementById('error-series-chart');
@@ -682,7 +734,11 @@
             const visibleTargets = monsters.filter(m => m && m.element && m.x > -60 && m.x < window.innerWidth);
             if (visibleTargets.length > 0) {
                 let totalPenalty = 0;
-                visibleTargets.forEach(m => { totalPenalty += getMonsterPenaltyPoints(m); });
+                visibleTargets.forEach(m => {
+                    totalPenalty += getMonsterPenaltyPoints(m);
+                    const tNum = bossActive ? m.currentTable : m.table;
+                    if (tNum) sessionMissedTables.push(tNum);
+                });
                 errorCount += visibleTargets.length;
                 score = Math.max(0, score - totalPenalty);
                 document.getElementById('error-val').innerText = errorCount;
@@ -840,7 +896,43 @@
         taskPool.sort(() => Math.random() - 0.5);
     }
 
+    /* MODIF 02/01/2027 Lieven: Foute tafels ophalen uit laatste 20 sessies (optioneel gefilterd op geselecteerde tafels) */
+    function buildErrorTaskPool() {
+        const runs = JSON.parse(localStorage.getItem(DB_KEY_RUNS) || '[]').slice(-20);
+        const missed = [];
+        runs.forEach(r => {
+            if (Array.isArray(r.missedTables)) {
+                r.missedTables.forEach(t => {
+                    const num = Number(t);
+                    if (num >= 1 && num <= 10) missed.push(num);
+                });
+            }
+        });
+        const filtered = selectedTables.length > 0
+            ? missed.filter(t => selectedTables.includes(t))
+            : missed;
+        const sourceTables = filtered.length > 0
+            ? filtered
+            : (selectedTables.length > 0 ? selectedTables : [2, 3, 4, 5, 6, 7, 8, 9]);
+
+        errorTaskPool = [];
+        sourceTables.forEach(t => {
+            for (let n = 1; n <= 10; n++) {
+                errorTaskPool.push({ t: t, n: n, isDiv: false });
+                if (useDivision) errorTaskPool.push({ t: t, n: n, isDiv: true });
+            }
+        });
+        errorTaskPool.sort(() => Math.random() - 0.5);
+    }
+
     function generateMathTask() {
+        if (errorModeActive) {
+            if (errorTaskPool.length === 0) buildErrorTaskPool();
+            const taskObj = errorTaskPool.pop();
+            return taskObj.isDiv
+                ? { text: `${taskObj.t * taskObj.n}:${taskObj.t}`, answer: taskObj.n, table: taskObj.t, isDiv: true }
+                : { text: `${taskObj.t}x${taskObj.n}`, answer: taskObj.t * taskObj.n, table: taskObj.t, isDiv: false };
+        }
         if(taskPool.length === 0) initializeTaskPool();
         const taskObj = taskPool.pop();
         return taskObj.isDiv ? { text: `${taskObj.t * taskObj.n}:${taskObj.t}`, answer: taskObj.n, table: taskObj.t, isDiv: true } : { text: `${taskObj.t}x${taskObj.n}`, answer: taskObj.t * taskObj.n, table: taskObj.t, isDiv: false };
@@ -849,9 +941,10 @@
     function getBossThreshold() { return getBossThresholdForSpeed(baseSpeed); }
 
     function calculateTaskPoints(tableNum, isDivision) {
+        const poolLen = errorModeActive ? Math.max(1, selectedTables.length || 1) : selectedTables.length;
         let basePts = (tableNum === 1 || tableNum === 10) ? 1 : tableNum;
         let mult = baseSpeed <= 0.5 ? 1 : baseSpeed <= 0.9 ? 2 : baseSpeed <= 1.4 ? 3 : 5;
-        return (basePts + selectedTables.length + (isDivision ? 2 : 0)) * mult;
+        return (basePts + poolLen + (isDivision ? 2 : 0)) * mult;
     }
 
     function toggleTable(num, btn) {
@@ -864,6 +957,11 @@
 
     function updateBossSlider() {
         const fill = document.getElementById('boss-progress-fill');
+        if (errorModeActive) {
+            fill.style.width = "100%";
+            fill.style.background = "var(--neon-pink)";
+            return;
+        }
         if(isCompleteMode) {
             const total = selectedTables.length * (useDivision ? 20 : 10);
             const remaining = taskPool.length + monsters.length;
@@ -879,24 +977,27 @@
     }
 
     function startGame() {
-        if(!selectedTables.length) return alert("Kies tafels!");
+        if(!selectedTables.length && !errorModeActive) return alert("Kies tafels of ERROR!");
         initAudio(); 
         syncViewportHeight();
         requestMobileFullscreen();
-        baseSpeed = parseFloat(document.getElementById('speed-select').value); 
+        baseSpeed = getSpeedValue(); 
         useDivision = flags.division; 
         noSound = flags.nosound;
-        isCompleteMode = flags.complete;
+        isCompleteMode = errorModeActive ? false : flags.complete;
         showPauseBtn = flags.pause;
         
         isPaused = false;
         errorCount = 0;
+        sessionMissedTables = [];
         const pBtn = document.getElementById('pause-btn');
         pBtn.style.display = showPauseBtn ? 'block' : 'none';
         pBtn.innerText = "PAUZE";
         pBtn.style.background = "var(--neon-blue)";
 
-        initializeTaskPool(); 
+        if (errorModeActive) buildErrorTaskPool();
+        else initializeTaskPool(); 
+
         score = 0; monsters = []; bossActive = false; bossHP = 15; bossMusicCount = 0;
         document.getElementById('menu-screen').style.display = 'none'; 
         document.getElementById('hof-screen').style.display = 'none';
@@ -921,10 +1022,11 @@
 
     function spawn() {
         if(!gameActive || bossActive || isPaused) return;
-        if(isCompleteMode && taskPool.length === 0) return;
-        if(!isCompleteMode && score >= getBossThreshold()) { startBossFight(); return; }
+        if(!errorModeActive && isCompleteMode && taskPool.length === 0) return;
+        if(!errorModeActive && !isCompleteMode && score >= getBossThreshold()) { startBossFight(); return; }
         const task = generateMathTask();
-        const isRainbowChance = !isCompleteMode && Math.random() < 0.12;
+        // MODIF 02/01/2027 Lieven: Geen regenboogtafels in ERROR-modus
+        const isRainbowChance = !errorModeActive && !isCompleteMode && Math.random() < 0.12;
         const viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
         const m = { x: -105, y: Math.random() * Math.max(80, viewH - 235) + 50, answer: task.answer, table: task.table, isDiv: task.isDiv, isRainbow: isRainbowChance, stage: 1, element: document.createElement('div') };
         m.element.className = 'invader' + (m.isRainbow ? ' rainbow' : '');
@@ -987,7 +1089,7 @@
                     }
                     document.getElementById('score-val').innerText = score;
                     updateBossSlider();
-                    if(isCompleteMode && taskPool.length === 0 && monsters.length === 0) {
+                    if(!errorModeActive && isCompleteMode && taskPool.length === 0 && monsters.length === 0) {
                         setTimeout(() => endGame(true), 500);
                     }
                 }, 100);
@@ -1001,8 +1103,11 @@
             if (monsters.length > 0) {
                 const front = [...monsters].sort((a, b) => b.x - a.x)[0];
                 penaltyPts = getMonsterPenaltyPoints(front);
+                const tNum = bossActive ? front.currentTable : front.table;
+                if (tNum) sessionMissedTables.push(tNum);
             } else {
                 penaltyPts = calculateTaskPoints(selectedTables[0] || 1, useDivision);
+                if (selectedTables[0]) sessionMissedTables.push(selectedTables[0]);
             }
             score = Math.max(0, score - penaltyPts);
             document.getElementById('score-val').innerText = score;
@@ -1032,7 +1137,10 @@
         monsters.forEach(m => {
             m.x += bossActive ? (baseSpeed * 0.3) : speed; m.element.style.left = m.x + 'px';
             const limit = bossActive ? Math.max(280, window.innerWidth * 0.34) : shipLimit;
-            if(m.x > window.innerWidth - limit) endGame(false);
+            if(m.x > window.innerWidth - limit) {
+                if (m.table) sessionMissedTables.push(m.table);
+                endGame(false);
+            }
         });
         requestAnimationFrame(update);
     }
@@ -1086,7 +1194,7 @@
 
     function updateStartHighscores() {
         const catKey = getCategoryKey();
-        document.getElementById('start-hs-label').innerText = catKey ? getCategoryLabel() : "ALGEMENE TOP 3";
+        document.getElementById('start-hs-label').innerText = getCategoryLabel();
         renderHighscores('start-highscore-box', 3, catKey);
     }
 
@@ -1096,7 +1204,7 @@
         document.getElementById('hof-subtitle').innerText = getCategoryLabel();
         document.getElementById('hof-max-score').innerText = maxScore !== null
             ? `MAX MOGELIJKE SCORE: ${maxScore}`
-            : "MAX MOGELIJKE SCORE: kies tafels voor berekening";
+            : (errorModeActive ? "ERROR MODUS • GEEN MAX SCORE" : "MAX MOGELIJKE SCORE: kies tafels voor berekening");
         renderHighscores('hof-table', 10, catKey);
         document.getElementById('hof-screen').style.display = 'flex';
     }
