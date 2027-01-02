@@ -106,18 +106,23 @@
         .card-title { color: var(--neon-blue); margin: 0; font-size: clamp(24px, 4.4vh, 52px); letter-spacing: 0.06em; }
         .card-sub { font-size: clamp(12px, 1.9vh, 22px); color: var(--alien-green); }
 
-        /* MODIF 02/01/2027 Lieven: 11 vakken in tafelgrid (1-10 + ERROR-knop) */
         .table-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(6px, 1vw, 16px); margin: 0; flex: 0 1 auto; }
         .table-btn { padding: clamp(10px, 2vh, 24px) 6px; border: clamp(2px, 0.25vw, 3px) solid var(--neon-blue); background: transparent; color: white; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(17px, 3.1vh, 36px); font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
         .table-btn.active { background: var(--neon-blue); color: #000; font-weight: bold; }
         .table-btn.error-mode-btn { border-color: var(--neon-pink); color: #ff99b8; background: rgba(255,0,68,0.12); font-weight: bold; }
         .table-btn.error-mode-btn.active { background: var(--neon-pink); color: #fff; box-shadow: 0 0 16px rgba(255,0,68,0.65); }
 
-        .menu-fn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(6px, 1vw, 16px); }
+        /* MODIF 02/01/2027 Lieven: +- modus paneel (vervangt de tafelcijfers) */
+        .pm-panel { display: none; flex-direction: column; gap: clamp(8px, 1.2vh, 16px); }
+        .pm-panel.active { display: flex; }
+        .pm-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1.2vw, 18px); }
+        .pm-btn { padding: clamp(10px, 2vh, 24px) 8px; border: clamp(2px, 0.25vw, 3px) solid var(--alien-green); background: rgba(0,255,0,0.08); color: #d8ffd8; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(15px, 2.7vh, 32px); font-weight: bold; font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
+        .pm-btn.active { background: var(--alien-green); color: #000; box-shadow: 0 0 16px rgba(0,255,0,0.45); }
+
+        .menu-fn-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(6px, 1vw, 16px); }
         .fn-btn { padding: clamp(9px, 1.6vh, 20px) 8px; border: clamp(2px, 0.25vw, 3px) solid var(--fn-purple); background: rgba(184,77,255,0.1); color: #ebd6ff; border-radius: clamp(8px, 1.1vw, 14px); font-size: clamp(12px, 2vh, 24px); font-weight: bold; font-family: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; transition: background 0.12s, color 0.12s; }
         .fn-btn.active { background: var(--fn-purple); color: #080012; box-shadow: 0 0 16px rgba(184,77,255,0.55); }
 
-        /* MODIF 02/01/2027 Lieven: Moeilijkheidsniveau als slider */
         .speed-slider-box { background: rgba(0,210,255,0.07); border: clamp(1.5px, 0.25vw, 3px) solid var(--neon-blue); border-radius: clamp(8px, 1vw, 14px); padding: clamp(8px, 1.3vh, 16px) clamp(12px, 2vw, 24px); display: flex; flex-direction: column; gap: 6px; }
         .speed-slider-header { display: flex; justify-content: space-between; align-items: center; font-size: clamp(13px, 2.2vh, 26px); color: var(--neon-blue); font-weight: bold; }
         .speed-slider-ticks { display: flex; justify-content: space-between; font-size: clamp(10px, 1.6vh, 18px); color: #9ecfff; }
@@ -144,7 +149,7 @@
             .overlay { padding: 0; }
             .card { border-radius: 0; border-left: none; border-right: none; }
             .table-grid { grid-template-columns: repeat(4, 1fr); }
-            .menu-fn-grid { grid-template-columns: repeat(2, 1fr); }
+            .menu-fn-grid { grid-template-columns: repeat(3, 1fr); }
             #ui-bottom { height: calc(82px + env(safe-area-inset-bottom)); gap: 4px; }
             .display-val { display: none; }
             .key { height: 68px; font-size: 29px; margin: 2px; border-radius: 10px; }
@@ -178,8 +183,9 @@
             <div id="start-hs-label" class="card-sub">ALGEMENE TOP 3</div>
         </div>
         <table id="start-highscore-box" class="highscore-table"></table>
-        <!-- MODIF 02/01/2027 Lieven: ERROR-knop bij de tafels -->
-        <div class="table-grid">
+
+        <!-- MODIF 02/01/2027 Lieven: Tafelcijfers (verborgen wanneer +- modus actief is) -->
+        <div id="tables-panel" class="table-grid">
             <button type="button" class="table-btn" onclick="toggleTable(1, this)">1</button>
             <button type="button" class="table-btn" onclick="toggleTable(2, this)">2</button>
             <button type="button" class="table-btn" onclick="toggleTable(3, this)">3</button>
@@ -192,13 +198,29 @@
             <button type="button" class="table-btn" onclick="toggleTable(10, this)">10</button>
             <button type="button" id="btn-error-mode" class="table-btn error-mode-btn" onclick="toggleErrorMode(this)">ERROR</button>
         </div>
+
+        <!-- MODIF 02/01/2027 Lieven: +- modus paneel (vervangt tafelcijfers) -->
+        <div id="pm-panel" class="pm-panel">
+            <div class="pm-row">
+                <button type="button" id="pm-op-plus" class="pm-btn active" onclick="setPmOp('plus', this)">PLUS (+)</button>
+                <button type="button" id="pm-op-minus" class="pm-btn" onclick="setPmOp('minus', this)">MIN (-)</button>
+                <button type="button" id="pm-op-both" class="pm-btn" onclick="setPmOp('both', this)">ALLEBEI (+ / -)</button>
+            </div>
+            <div class="pm-row">
+                <button type="button" id="pm-max-10" class="pm-btn active" onclick="setPmMax(10, this)">T/M 10</button>
+                <button type="button" id="pm-max-20" class="pm-btn" onclick="setPmMax(20, this)">T/M 20</button>
+                <button type="button" id="pm-max-100" class="pm-btn" onclick="setPmMax(100, this)">T/M 100</button>
+            </div>
+        </div>
+
         <div class="menu-fn-grid">
+            <button type="button" id="btn-pm-mode" class="fn-btn" style="border-color:var(--alien-green);color:#caffca;" onclick="togglePmMode(this)">+- MODUS</button>
             <button type="button" id="btn-division" class="fn-btn" onclick="toggleFlag('division', this)">DEELTAFELS</button>
             <button type="button" id="btn-complete" class="fn-btn" onclick="toggleFlag('complete', this)">COMPLETE MODE</button>
             <button type="button" id="btn-nosound" class="fn-btn" onclick="toggleFlag('nosound', this)">NO SOUND</button>
             <button type="button" id="btn-pause" class="fn-btn" onclick="toggleFlag('pause', this)">PAUZE-KNOP</button>
         </div>
-        <!-- MODIF 02/01/2027 Lieven: Moeilijkheidsniveau als slider -->
+
         <div class="speed-slider-box">
             <div class="speed-slider-header">
                 <span>MOEILIJKHEIDSGRAAD</span>
@@ -212,6 +234,7 @@
                 <span>ELITE</span>
             </div>
         </div>
+
         <div class="menu-actions-wrap">
             <button type="button" class="start-mission-btn" onclick="startGame()">START MISSIE</button>
             <div class="menu-sub-row">
@@ -338,13 +361,13 @@
 
     let selectedTables = [], monsters = [], score = 0, currentInput = "", gameActive = false, spawnTimeout;
     let penaltyActive = false, bossActive = false, bossHP = 15, baseSpeed = 1.4, useDivision = false, noSound = false, isCompleteMode = false;
-    // MODIF 02/01/2027 Lieven: ERROR-modus bij de tafels + foutentafels uit laatste 20 sessies
     let errorModeActive = false, errorTaskPool = [];
+    // MODIF 02/01/2027 Lieven: +- modus variabelen
+    let pmModeActive = false, pmOp = 'plus', pmMax = 10;
     let flags = { division: false, complete: false, nosound: false, pause: false };
     let taskPool = [], audioCtx, bossMusicCount = 0;
     let isPaused = false, showPauseBtn = false, elapsedSeconds = 0, timerInterval = null;
     let errorCount = 0;
-    // MODIF 02/01/2027 Lieven: Bijhouden van foute tafels tijdens huidige sessie
     let sessionMissedTables = [];
     let stars = [], starAnimId = null;
     let spaceFeedbackTimeout = null;
@@ -363,17 +386,32 @@
     function getSpeedIndex() {
         return Math.max(0, Math.min(3, parseInt(document.getElementById('speed-slider').value, 10) || 0));
     }
-
-    function getSpeedValue() {
-        return SPEED_LEVELS[getSpeedIndex()].value;
-    }
-
-    function getSpeedName() {
-        return SPEED_LEVELS[getSpeedIndex()].name;
-    }
-
+    function getSpeedValue() { return SPEED_LEVELS[getSpeedIndex()].value; }
+    function getSpeedName() { return SPEED_LEVELS[getSpeedIndex()].name; }
     function onSpeedSliderChange() {
         document.getElementById('speed-label').innerText = getSpeedName();
+        updateStartHighscores();
+    }
+
+    function togglePmMode(btn) {
+        pmModeActive = !pmModeActive;
+        btn.classList.toggle('active', pmModeActive);
+        document.getElementById('tables-panel').style.display = pmModeActive ? 'none' : 'grid';
+        document.getElementById('pm-panel').classList.toggle('active', pmModeActive);
+        updateStartHighscores();
+    }
+
+    function setPmOp(op, btn) {
+        pmOp = op;
+        document.querySelectorAll('#pm-op-plus, #pm-op-minus, #pm-op-both').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updateStartHighscores();
+    }
+
+    function setPmMax(maxVal, btn) {
+        pmMax = maxVal;
+        document.querySelectorAll('#pm-max-10, #pm-max-20, #pm-max-100').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
         updateStartHighscores();
     }
 
@@ -492,6 +530,9 @@
     }
 
     function getCategoryKey() {
+        if (pmModeActive) {
+            return `PM|OP:${pmOp}|MAX:${pmMax}|C:${flags.complete ? 1 : 0}|S:${getSpeedValue()}`;
+        }
         if (errorModeActive) {
             const tStr = selectedTables.length ? [...selectedTables].sort((a, b) => a - b).join(',') : 'ALL';
             return `ERR|T:${tStr}|D:${flags.division ? 1 : 0}|S:${getSpeedValue()}`;
@@ -505,6 +546,10 @@
     }
 
     function getCategoryLabel() {
+        if (pmModeActive) {
+            const opTxt = pmOp === 'plus' ? 'PLUS (+)' : (pmOp === 'minus' ? 'MIN (-)' : 'ALLEBEI (+ / -)');
+            return `+- MODUS • ${opTxt} T/M ${pmMax} | ${flags.complete ? "COMPLETE" : "BOSS"} | ${getSpeedName()}`;
+        }
         if (errorModeActive) {
             const tStr = selectedTables.length ? `TAFELS [${[...selectedTables].sort((a, b) => a - b).join(',')}]` : "ALLE FOUTE TAFELS";
             return `ERROR MODUS • ${tStr} | ${flags.division ? "DEEL" : "MAAL"} | ${getSpeedName()}`;
@@ -518,11 +563,20 @@
 
     function calculateMaxPossibleScore() {
         if (errorModeActive) return null;
-        if (selectedTables.length === 0) return null;
         const spd = getSpeedValue();
+        const mult = spd <= 0.5 ? 1 : spd <= 0.9 ? 2 : spd <= 1.4 ? 3 : 5;
+
+        if (pmModeActive) {
+            const totalTasks = pmMax * (pmOp === 'both' ? 2 : 1);
+            const ptsPerTask = (10 + (pmMax >= 100 ? 6 : pmMax >= 20 ? 4 : 2)) * mult;
+            if (flags.complete) return totalTasks * ptsPerTask;
+            const threshold = getBossThresholdForSpeed(spd);
+            return Math.round(threshold + 15 * ptsPerTask);
+        }
+
+        if (selectedTables.length === 0) return null;
         const div = flags.division;
         const comp = flags.complete;
-        const mult = spd <= 0.5 ? 1 : spd <= 0.9 ? 2 : spd <= 1.4 ? 3 : 5;
 
         let taskSum = 0;
         let taskCount = 0;
@@ -896,7 +950,20 @@
         taskPool.sort(() => Math.random() - 0.5);
     }
 
-    /* MODIF 02/01/2027 Lieven: Foute tafels ophalen uit laatste 20 sessies (optioneel gefilterd op geselecteerde tafels) */
+    /* MODIF 02/01/2027 Lieven: Genereer som voor +- modus (t/m 10, 20 of 100) */
+    function generatePmTask() {
+        const ops = pmOp === 'both' ? ['+', '-'] : (pmOp === 'plus' ? ['+'] : ['-']);
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        if (op === '+') {
+            const a = Math.floor(Math.random() * (pmMax + 1));
+            const b = Math.floor(Math.random() * (pmMax - a + 1));
+            return { text: `${a}+${b}`, answer: a + b, table: 1, isDiv: false };
+        }
+        const a = Math.floor(Math.random() * (pmMax + 1));
+        const b = Math.floor(Math.random() * (a + 1));
+        return { text: `${a}-${b}`, answer: a - b, table: 1, isDiv: true };
+    }
+
     function buildErrorTaskPool() {
         const runs = JSON.parse(localStorage.getItem(DB_KEY_RUNS) || '[]').slice(-20);
         const missed = [];
@@ -926,6 +993,10 @@
     }
 
     function generateMathTask() {
+        if (pmModeActive) {
+            if (taskPool.length > 0) taskPool.pop();
+            return generatePmTask();
+        }
         if (errorModeActive) {
             if (errorTaskPool.length === 0) buildErrorTaskPool();
             const taskObj = errorTaskPool.pop();
@@ -941,9 +1012,14 @@
     function getBossThreshold() { return getBossThresholdForSpeed(baseSpeed); }
 
     function calculateTaskPoints(tableNum, isDivision) {
+        const mult = baseSpeed <= 0.5 ? 1 : baseSpeed <= 0.9 ? 2 : baseSpeed <= 1.4 ? 3 : 5;
+        if (pmModeActive) {
+            const rangeBonus = pmMax >= 100 ? 6 : (pmMax >= 20 ? 4 : 2);
+            const opBonus = pmOp === 'both' ? 3 : (pmOp === 'minus' ? 2 : 1);
+            return (rangeBonus + opBonus + (isDivision ? 1 : 0)) * mult;
+        }
         const poolLen = errorModeActive ? Math.max(1, selectedTables.length || 1) : selectedTables.length;
         let basePts = (tableNum === 1 || tableNum === 10) ? 1 : tableNum;
-        let mult = baseSpeed <= 0.5 ? 1 : baseSpeed <= 0.9 ? 2 : baseSpeed <= 1.4 ? 3 : 5;
         return (basePts + poolLen + (isDivision ? 2 : 0)) * mult;
     }
 
@@ -963,9 +1039,9 @@
             return;
         }
         if(isCompleteMode) {
-            const total = selectedTables.length * (useDivision ? 20 : 10);
+            const total = pmModeActive ? (pmMax * (pmOp === 'both' ? 2 : 1)) : (selectedTables.length * (useDivision ? 20 : 10));
             const remaining = taskPool.length + monsters.length;
-            const pct = Math.min(100, ((total - remaining) / total) * 100);
+            const pct = Math.min(100, Math.max(0, ((total - remaining) / Math.max(1, total)) * 100));
             fill.style.width = pct + "%";
             fill.style.background = "var(--alien-green)";
         } else {
@@ -977,7 +1053,7 @@
     }
 
     function startGame() {
-        if(!selectedTables.length && !errorModeActive) return alert("Kies tafels of ERROR!");
+        if(!pmModeActive && !selectedTables.length && !errorModeActive) return alert("Kies tafels, +- modus of ERROR!");
         initAudio(); 
         syncViewportHeight();
         requestMobileFullscreen();
@@ -995,8 +1071,14 @@
         pBtn.innerText = "PAUZE";
         pBtn.style.background = "var(--neon-blue)";
 
-        if (errorModeActive) buildErrorTaskPool();
-        else initializeTaskPool(); 
+        if (pmModeActive) {
+            const total = pmMax * (pmOp === 'both' ? 2 : 1);
+            taskPool = Array.from({ length: total }, (_, i) => i);
+        } else if (errorModeActive) {
+            buildErrorTaskPool();
+        } else {
+            initializeTaskPool();
+        }
 
         score = 0; monsters = []; bossActive = false; bossHP = 15; bossMusicCount = 0;
         document.getElementById('menu-screen').style.display = 'none'; 
@@ -1025,8 +1107,7 @@
         if(!errorModeActive && isCompleteMode && taskPool.length === 0) return;
         if(!errorModeActive && !isCompleteMode && score >= getBossThreshold()) { startBossFight(); return; }
         const task = generateMathTask();
-        // MODIF 02/01/2027 Lieven: Geen regenboogtafels in ERROR-modus
-        const isRainbowChance = !errorModeActive && !isCompleteMode && Math.random() < 0.12;
+        const isRainbowChance = !pmModeActive && !errorModeActive && !isCompleteMode && Math.random() < 0.12;
         const viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
         const m = { x: -105, y: Math.random() * Math.max(80, viewH - 235) + 50, answer: task.answer, table: task.table, isDiv: task.isDiv, isRainbow: isRainbowChance, stage: 1, element: document.createElement('div') };
         m.element.className = 'invader' + (m.isRainbow ? ' rainbow' : '');
